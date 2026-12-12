@@ -8,20 +8,9 @@ disable-model-invocation: true
 
 ## 絶対禁止事項（最優先・本skill実行中は常時遵守）
 
-以下は本skill実行中、常に遵守する。hooks等の外部機構に依存せず、本skill自身が確認する。
+- Git の規約は CLAUDE.md の「Gitブランチ運用ルール」に従う
 
-- **mainブランチへの直接コミット禁止**
-- **force-push禁止**（`git push --force`および`--force-with-lease`は使用しない）
-- **rebase禁止**（`git rebase`は使用しない。コンフリクトは`git merge`で解決）
-- **コミットメッセージにCo-Authored-By行を含めない**
-- **PR説明文にアシスタントツールへの言及を含めない**
-- **mainへの直接マージ禁止**（必ずPull Request経由）
-- **ブランチ名プレフィックス必須**（`feat/`, `fix/`, `chore/`, `refactor/`, `update/`, `posts/`のいずれか）
-- **既存ブランチへの無関係な変更禁止**
-
-上記のいずれかに該当する操作を検知した場合、即座に中断しユーザーに報告すること。
-
-注意: hooksは主要パターンの抑止であり、`git reset --hard HEAD~N` + `cherry-pick` のような迂回ルートは拾えない。本skillのチェックリストとhooksの二重防御で守る。
+規約に反する操作を検知した場合、即座に中断しユーザーに報告すること。
 
 ## フロー
 
