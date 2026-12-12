@@ -25,13 +25,11 @@ jobs:
       - name: Run linter
         run: bun run lint
 
-      - name: Lint design tokens (R-5 / Issue #393)
+      - name: Lint design tokens
         run: bun run lint:tokens
 
-      # tsc のエラーを、PR の該当ファイル・該当行への注釈として表示するための problem matcher を
-      # 登録する。以前は actions/setup-node が登録していたが、oven-sh/setup-bun は登録しない。
-      # 定義は actions/setup-node v7.1.0 の .github/tsc.json (MIT License) と同じもの。
-      # https://github.com/actions/toolkit/blob/main/docs/commands.md#problem-matchers
+      # oven-sh/setup-bun は tsc の problem matcher を登録しないので、ここで登録する（tsc のエラーが
+      # PR の該当行に注釈として表示される）。定義は actions/setup-node の .github/tsc.json (MIT License) と同じ。
       - name: Register tsc problem matcher
         run: echo "::add-matcher::.github/problem-matchers/tsc.json"
 
@@ -41,7 +39,7 @@ jobs:
       - name: Type check (test)
         run: bun run type-check:test
 
-      - name: Type check (scripts) (Issue #634)
+      - name: Type check (scripts)
         run: bun run type-check:scripts
 
   # PR の時点で本番用のビルド（Panda CSS の生成と vite build）が通ることを
