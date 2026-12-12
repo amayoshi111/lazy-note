@@ -17,6 +17,14 @@ updates:
       - dependency-type: "direct"
       - dependency-type: "indirect"
     groups:
+      # patch と minor は、パッケージを問わず1本の PR にまとめる。
+      # 複数のグループに当てはまる依存は先に書いたグループに入るので、先頭に置く(下のグループに残るのは major だけ)
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
       react:
         patterns:
           - "react"
@@ -39,3 +47,12 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 10
+    groups:
+      # patch と minor は、パッケージを問わず1本の PR にまとめる。
+      # 複数のグループに当てはまる依存は先に書いたグループに入るので、先頭に置く(下のグループに残るのは major だけ)
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
