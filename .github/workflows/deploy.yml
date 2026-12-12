@@ -28,49 +28,6 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Issue #655: ci.yml (lint-and-typecheck job) と同じ cache key を共有し、
-      # deploy 時の tsc (bun run build 内の `type-check` / `type-check:scripts`) の
-      # cold ビルドを回避する。
-      # Issue #640: PR #580 では 4 つの .tsbuildinfo を `.tsbuildinfo/` 1 entry でまとめていたため、
-      # test ファイル変更で本体 buildinfo の cache key まで invalidate される過剰 invalidation が
-      # 発生していた。これを cache entry を「本体 / test / scripts」の 3 つに分離することで、
-      # それぞれ独立した cache key で部分 invalidate を効かせる構造に変更する。
-      # ci.yml と key を共有する理由:
-      # - ci.yml の key 構成は deploy 時の incremental cache に対しても valid
-      # - deploy 頻度は main push 時のみで頻度が低く、cache 書き込み衝突リスクは小さい
-      #   (最悪ケース: ci.yml の同 key 書き込みと同時刻実行が衝突した際に片方の cache 書き込みが失われるが、
-      #   `actions/cache` は cache miss → 再生成に degrade するだけで build correctness には影響しない)
-      # - 別 key にすると ci.yml の build 成果を再利用できず deploy 時に毎回 cold ビルドになる
-      # **重要**: 本 cache step 群を変更する際は ci.yml (lint-and-typecheck job) 側の同 step 群も
-      # 同期して変更すること。逆も同様。drift すると ci.yml が warm にした .tsbuildinfo を deploy.yml 側が
-      # 再利用できず (またはその逆) warm cache が無駄になる。
-      #
-      # 本体 cache の hashFiles から `src/**/*.{test,spec}.{ts,tsx}` を negation pattern で除外する
-      # ことで、test 専用ファイルの変更が本体 cache key に波及しないようにする (Issue #640 の主目的)。
-      #
-      # NOTE: PR #731 (Issue #722 follow-up) で各 entry の restoreKeys を撤去した。経緯は ci.yml 側の
-      # 同 step コメント参照 (stale cache 起因の tsc --incremental + --noEmit 誤診断防止)。
-      - name: Cache tsc main build info (Issue #640)
-        uses: actions/cache@v6
-        with:
-          path: .tsbuildinfo/tsconfig.tsbuildinfo
-          key: tsc-main-${{ runner.os }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'tsconfig.json') }}-${{ hashFiles('src/**/*.ts', 'src/**/*.tsx', '!src/**/*.test.ts', '!src/**/*.test.tsx', '!src/**/*.spec.ts', '!src/**/*.spec.tsx', '!src/**/__tests__/**') }}
-
-      # test 側 cache: tsconfig.test.json は tsconfig.json を継承するため、本体ソースの変更でも
-      # invalidate する必要がある (本体 + テストファイル両方を hash 対象に含める)。
-      - name: Cache tsc test build info (Issue #640)
-        uses: actions/cache@v6
-        with:
-          path: .tsbuildinfo/tsconfig.test.tsbuildinfo
-          key: tsc-test-${{ runner.os }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'tsconfig.json', 'tsconfig.test.json') }}-${{ hashFiles('src/**/*.ts', 'src/**/*.tsx') }}
-
-      # scripts 側 cache: tsconfig.scripts.json は scripts/ のみを対象 (Issue #634)。
-      - name: Cache tsc scripts build info (Issue #640)
-        uses: actions/cache@v6
-        with:
-          path: .tsbuildinfo/tsconfig.scripts.tsbuildinfo
-          key: tsc-scripts-${{ runner.os }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'tsconfig.json', 'tsconfig.scripts.json') }}-${{ hashFiles('scripts/**/*.ts', 'scripts/**/*.tsx') }}
-
       - name: Build project
         run: bun run build
 
