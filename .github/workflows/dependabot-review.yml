@@ -29,6 +29,11 @@ jobs:
       # gh pr checks が check runs と commit statuses の両方を読む
       checks: read
       statuses: read
+    env:
+      # リリースノートなど外部の文章を読ませるので、Bash 等のサブプロセスの環境から
+      # OAuth トークンなどの認証情報を除く（gh が使う GitHub トークンは残る）
+      # https://code.claude.com/docs/en/env-vars#what-the-subprocess-environment-scrub-removes
+      CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,6 +56,16 @@ jobs:
             echo '$ bun pm untrusted'
             bun pm untrusted
           } > /tmp/bun-audit.txt 2>&1 || true
+
+      # 環境のスクラブだけでは、親プロセスの環境を /proc 経由で読める。bubblewrap があると、
+      # Claude は Bash のサブプロセスを別の PID 名前空間で動かす（action が allowed_non_write_users 指定時に行う準備と同じ）。
+      # sysctl は、Ubuntu 24.04 の AppArmor が bubblewrap の起動を止めるのを解除する
+      # https://code.claude.com/docs/en/sandbox-troubleshooting
+      - name: サブプロセス隔離用の bubblewrap を入れる
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: Run Claude Code review
         uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
