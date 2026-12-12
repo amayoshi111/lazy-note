@@ -53,9 +53,6 @@ Node.js と pnpm は不要です。`bun run` で起動する CLI（Vite / Vitest
 # 依存関係のインストール
 bun install
 
-# git ネイティブ hooks を有効化 (初回 clone 時に一度だけ実行)
-git config core.hooksPath .githooks
-
 # 開発サーバー起動
 bun run dev
 ```
@@ -72,27 +69,6 @@ bun run dev
 - **`package.json` に書いていない依存は import できない**: `bunfig.toml` の `install.linker = "isolated"` により、`node_modules` のトップレベルには `package.json` に書いた依存だけが置かれます。他のパッケージ経由で入っているだけの推移依存を使いたいときは、`bun add` で明示的に追加します
 - **Bun のバージョンは `package.json` の `packageManager` に書く**: CI（`oven-sh/setup-bun`）はこの値のバージョンを使います。Bun 自身はこの値を検査しないため、手元の Bun は `bun --version` で確認して同じバージョンに揃えます。Dependabot はこの値を更新しないため、Bun を上げるときは手動で書き換えます
 - **Bun を上げるときはテスト・E2E・ビルドを通して確認する**: Vite / Vitest / Playwright / Panda CSS は公式には Node.js を動作対象としており、Bun 上での実行は Bun の Node.js 互換機能に依存しています
-
-### git hooks の有効化 (必須)
-
-本リポジトリは `.githooks/` に git ネイティブ hook を同梱しており、これらは clone しただけでは有効になりません。初回 setup 時に以下を実行して有効化してください:
-
-```bash
-git config core.hooksPath .githooks
-```
-
-提供している hook:
-
-- `.githooks/pre-commit` — `main` ブランチへの直接 commit を拒否します
-- `.githooks/commit-msg` — コミットメッセージ本文に **AI bot 由来の** `Co-Authored-By` 行 (既知 AI bot のメールドメイン `@anthropic.com` / `@openai.com` / `@cursor.{sh,com}` を含む、または GitHub Apps の `[bot]` suffix と vendor 識別子の組み合わせ) が含まれていたら commit を拒否します。**判定は構造的 fixture-based** (メールドメイン / `[bot]` suffix) なので、人名 substring 衝突 (例: `Claudette Colvin` / `Codexa Smith`) や本文中の単なる言及は誤検知しません。人間 pair programming や dependabot 等の正当な共著情報は許容されます (Issue #648 + DA Must 対応)
-
-これらは [`CLAUDE.md`](./CLAUDE.md) のグローバルルール (「main への直接 commit 禁止」「コミットメッセージに Co-Authored-By を含めない」) を **git の動作上 bypass 不可能な層** で保証するためのものです (Issue #568 / Issue #592 / Issue #648)。
-
-`postinstall` での自動セットアップは採用していません。理由は以下:
-
-- `git config core.hooksPath` はリポジトリローカルの設定を書き換える副作用を持ち、ユーザーが意図的に別の hooks path (例: husky / lefthook) を併用している場合に上書きしてしまう
-- CI 環境 (GitHub Actions 等) では hooks は不要なため、`bun install --frozen-lockfile` 時に毎回実行される副作用は避けたい
-- 一度実行すれば永続するため、README に書く方が運用上シンプル
 
 ### 利用可能なコマンド
 
