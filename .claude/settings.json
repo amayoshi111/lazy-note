@@ -1,4 +1,8 @@
 {
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
   "permissions": {
     "allow": [
       "Bash(git checkout:*)",
@@ -10,7 +14,14 @@
       "WebFetch(domain:docs.anthropic.com)",
       "Bash(ls:*)"
     ],
-    "deny": []
+    "deny": ["Bash(git rebase:*)"],
+    "ask": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
