@@ -1,15 +1,10 @@
-# Dependabot が作成した PR を Claude がレビューし、結果をPRにコメントする。
-# 自動マージは行わない。マージ判断は人間が行う。
+# Dependabot の PR を Claude がレビューし、結果を PR にコメントする。自動マージはしない（マージ判断は人間が行う）。
 #
-# 前提: Dependabot secret に CLAUDE_CODE_OAUTH_TOKEN の登録が必要。
-#   Settings → Secrets and variables → Dependabot → New repository secret
-#   Dependabot 起因のワークフローは Actions secrets を参照できないため、
-#   既に Actions secret として登録済みでも別途登録が要る。
-#
-# トリガーに synchronize を含めないのは、`@dependabot rebase` や base 更新時の
-# 自動 rebase で同じレビューが繰り返し走るのを避けるため。
-# 代償として、未マージPRが新バージョンに force-push された場合は自動レビューされない。
-# 必要なら Actions 画面の Re-run jobs で再実行する（再実行時も github.actor は dependabot[bot] のまま）。
+# 前提: CLAUDE_CODE_OAUTH_TOKEN を Dependabot secret にも登録する
+# （Dependabot 起因の実行は Actions secret を参照できない）。
+# synchronize を含めないのは、rebase のたびに同じレビューが走るのを避けるため。
+# force-push された新バージョンは自動レビューされないので、必要なら Actions 画面の Re-run jobs で再実行する
+# （再実行時も github.actor は dependabot[bot] のまま）。
 name: Dependabot Review
 
 on:
@@ -25,15 +20,13 @@ permissions: {}
 
 jobs:
   review:
-    # Dependabot が作成した PR のみを対象にする
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write
-      # gh pr checks は check runs（checks）と commit statuses（statuses）の両方を参照する。
-      # ジョブで permissions を指定すると未指定の権限は none になるため明示する
+      # gh pr checks が check runs と commit statuses の両方を読む
       checks: read
       statuses: read
     steps:
@@ -65,14 +58,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # 上の permissions で絞った GITHUB_TOKEN を使わせる。省略すると Claude GitHub App の
-          # トークンを取りに行き、id-token: write が必要になるうえ、権限をこのジョブで絞れない。
+          # ジョブの permissions に絞られた GITHUB_TOKEN で操作させる（OIDC を使わないので id-token: write は不要）
           github_token: ${{ secrets.GITHUB_TOKEN }}
           # bot が起こした実行は既定で拒否されるため、Dependabot だけを許可する。
           allowed_bots: "dependabot[bot]"
-          # --setting-sources user: リポジトリの .claude/settings.json（フックと許可設定）を読み込ませない。
-          # --permission-mode default: --allowedTools に無い操作を拒否させる（リポジトリ内のファイルの
-          # 読み取りは許可が要らない）。ランナー上の任意のファイルを読める Bash(cat:*) などは入れない。
+          # --setting-sources user: リポジトリの .claude/settings.json のフックや .mcp.json を読み込ませない
+          # --permission-mode default: --allowedTools に無い操作は拒否する（auto モードにしない）
+          # ランナー上の任意のファイルを読める Bash(cat:*) などは入れない（リポジトリ内のファイルの読み取りは許可が要らない）
           claude_args: >-
             --setting-sources user
             --permission-mode default
