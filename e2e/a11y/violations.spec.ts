@@ -1,5 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -12,7 +10,7 @@ import { expect, test } from "@playwright/test";
  *
  * - AAA タグはコントラスト 7:1 を culori 実測で別途検証 (G2 / Issue #4a) するため、
  *   axe-core 側では AA までを必須ゲートとする。
- * - 違反があれば `expect.soft` で全件まとめて出力し、CI ログ / Summary で確認できるようにする。
+ * - 違反があれば `expect.soft` で全件まとめて出力し、CI ログで確認できるようにする。
  * - `/about` は本サイトに存在しないため、記事詳細 2 件を代表ページとして採用する。
  *   代表記事は **実在する任意の記事** を固定するだけでよく、記事を追加しても
  *   更新する必要はない (かつて `post-detail-latest` という名前で「常に最新記事に
@@ -51,37 +49,10 @@ for (const target of TARGETS) {
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
     if (results.violations.length > 0) {
-      // 違反を CI ログに出力 (GitHub Actions Summary でも参照可能)
+      // 違反を CI ログに出力
       console.log(
         `\n[axe violations: ${target.name}] total=${results.violations.length}\n` +
           JSON.stringify(results.violations, null, 2),
-      );
-
-      // CI で Summary に取り込めるよう、違反一覧を JSON ファイルに出力する。
-      const outPath = join(
-        "playwright-report",
-        "axe",
-        `${target.name}.json`,
-      );
-      mkdirSync(dirname(outPath), { recursive: true });
-      writeFileSync(
-        outPath,
-        JSON.stringify(
-          {
-            target,
-            total: results.violations.length,
-            violations: results.violations.map((v) => ({
-              id: v.id,
-              impact: v.impact,
-              help: v.help,
-              helpUrl: v.helpUrl,
-              tags: v.tags,
-              nodeCount: v.nodes.length,
-            })),
-          },
-          null,
-          2,
-        ),
       );
     }
 
