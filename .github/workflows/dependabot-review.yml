@@ -104,7 +104,7 @@ jobs:
           claude_args: >-
             --setting-sources user
             --permission-mode default
-            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr comment:*),Bash(gh api:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh release view:*),Read(//tmp/bun-audit.txt),Read(//tmp/dependabot-review.md),Write(//tmp/dependabot-review.md),Edit(//tmp/dependabot-review.md),WebSearch,WebFetch"
+            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr comment:*),Bash(gh search:*),Bash(gh issue list:*),Bash(gh release view:*),Read(//tmp/bun-audit.txt),Read(//tmp/dependabot-review.md),Write(//tmp/dependabot-review.md),Edit(//tmp/dependabot-review.md),WebSearch,WebFetch"
           prompt: |
             あなたはこのリポジトリの依存関係更新レビュー担当です。
             対象PR: ${{ github.repository }}#${{ github.event.pull_request.number }}
