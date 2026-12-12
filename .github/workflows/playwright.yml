@@ -20,11 +20,9 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
+      # bun install が package.json の prepare (panda codegen) も実行する。
       - name: Install dependencies
         run: bun install --frozen-lockfile
-
-      - name: Generate Panda CSS
-        run: bun run prepare
 
       - name: Install Playwright browser and OS dependencies
         run: bun run playwright install --with-deps chromium
