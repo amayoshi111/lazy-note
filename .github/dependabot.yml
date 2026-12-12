@@ -7,10 +7,10 @@ updates:
       day: "saturday"
       time: "05:00"
       timezone: "Asia/Tokyo"
-    # 公開から 3 日未満の版は更新対象にしない(github-actions 側と同じ待機期間)。
+    # 公開から 7 日未満の版は更新対象にしない。
     # bunfig.toml の minimumReleaseAge は bun.lock に記録済みの版には効かず、npm の依存はほぼ Dependabot の PR 経由で入るため、ここでも待つ
     cooldown:
-      default-days: 3
+      default-days: 7
     open-pull-requests-limit: 10
     assignees:
       - "amkkr"
