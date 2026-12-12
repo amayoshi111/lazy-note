@@ -26,27 +26,8 @@ jobs:
       - name: Generate Panda CSS
         run: bun run prepare
 
-      - name: Get Playwright version
-        id: playwright-version
-        run: |
-          version=$(bun --print "require('./node_modules/@playwright/test/package.json').version")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: bun run playwright install chromium
-
-      - name: Install Playwright OS dependencies
-        run: bun run playwright install-deps chromium
-        timeout-minutes: 5
-        continue-on-error: true
+      - name: Install Playwright browser and OS dependencies
+        run: bun run playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: bun run playwright test
