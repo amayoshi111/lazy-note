@@ -14,8 +14,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
-    /* Incremental build (Issue #580): CI の type-check を高速化するため
-       .tsbuildinfo を出力し、actions/cache で再利用する。 */
+    /* 手元で type-check を繰り返すときのために .tsbuildinfo を出力する（CI ではキャッシュしない）。 */
     "incremental": true,
     "tsBuildInfoFile": "./.tsbuildinfo/tsconfig.tsbuildinfo",
 
