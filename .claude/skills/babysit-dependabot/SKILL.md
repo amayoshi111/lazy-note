@@ -12,8 +12,7 @@ dependabotが作成した依存関係更新PRを確認し、安全にマージ�
 
 - dependabotブランチに無関係な変更を追加しない
 - 変更内容がPR目的（依存更新）と一致しない場合は、別ブランチを切って別PRとすること
-- force-push禁止
-- rebase禁止（コンフリクト解決は`git merge`を使用すること）
+- Git の規約は CLAUDE.md の「Gitブランチ運用ルール」に従う
 - `bun.lock`がコンフリクトした場合は、CLAUDE.mdの「`bun.lock` がコンフリクトした場合」の手順で解決する（コンフリクトマーカーが残ったまま`bun install`を実行しない）
 
 ## フロー
