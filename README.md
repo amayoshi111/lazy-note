@@ -6,7 +6,7 @@ React 19 + TypeScript + Panda CSSを使用したシンプルなブログアプ�
 
 - **記事一覧表示**: Markdownファイルから記事を読み込み、一覧表示
 - **記事詳細表示**: 個別記事の詳細ページ
-- **ルーティング**: React Router DOM（`src/main.tsx` の `<Routes>` に手動登録、`src/pages/` 配下にページコンポーネントを置く慣行。`vite-plugin-pages` 等の自動ルート生成方式は導入していない。判断根拠は [`CLAUDE.md`](./CLAUDE.md) の「自動ルート生成方式（vite-plugin-pages 等）の導入検討結果」を参照）
+- **ルーティング**: React Router DOM（`src/main.tsx` の `<Routes>` に手動登録、`src/pages/` 配下にページコンポーネントを置く慣行。`vite-plugin-pages` 等の自動ルート生成方式は導入していない。判断根拠は [`docs/ROUTING.md`](./docs/ROUTING.md) を参照）
 - **レスポンシブデザイン**: Panda CSSによる型安全なスタイリング
 
 ## 技術スタック
