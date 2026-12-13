@@ -26,6 +26,8 @@
 - `node_modules` は isolated レイアウト。`package.json` に書いていない推移依存は import できない（`install.linker`）
 - 依存パッケージのライフサイクルスクリプトは `package.json` の `trustedDependencies` に載せたものだけが実行される（現在は空で、どのパッケージのスクリプトも実行しない）
 
+外部ライブラリ（devDependencies を含む）は原則追加しない。追加するのは inline 実装で代替できない場合だけ。
+
 ## アーキテクチャ
 
 - ルートは `src/main.tsx` の `<Routes>` に手動で登録する。`src/pages/` はルートごとの入口（データを読み込み、`src/components/pages/` の表示コンポーネントに渡す）。自動ルート生成方式（`vite-plugin-pages` 等）は導入しない（判断根拠は `docs/ROUTING.md`）。過去の Issue / PR の「ファイルベースルーティング」「vite-plugin-pages」も、この手動登録方式を指すものとして読む
@@ -117,6 +119,7 @@ feat: ユーザー認証機能の実装
 
 - コメントは日本語で書き、関数・型などは JSDoc で説明する
 - **null vs undefined**: 値が無いことは原則 `undefined` で表す。`null` は意図的に値が存在しないことを示すときだけ使う
+- **過度に抽象化しない**: 単一ファイルで完結する定数・文言はそのファイル内に置き、複数ファイルから参照されるものだけを共通化する（文言は `src/lib/i18nLiterals.ts`）。書式が同じでも、役割の違うもの同士は共通化しない
 - 型アサーションが必要な場合はアサーション関数（`asserts value is T`）を使う。`as` はテストコード内や、単一のファイル内で明白な場合だけ
 - `any` はテストファイルのモックの戻り値に限り使ってよい。その行に `// biome-ignore lint/suspicious/noExplicitAny: テストファイルでのモックのため許可` を付ける
 
@@ -124,7 +127,7 @@ feat: ユーザー認証機能の実装
 
 テストは TDD（Red → Green → Refactor）で書く。着手前に検証したい振る舞いのリストを作り、1 サイクルで 1 つの振る舞いだけを扱う。実装詳細ではなく外部から観測できる振る舞いを検証する。手順は `.claude/skills/tdd/SKILL.md`。
 
-- アサーションは Vitest の `expect` を使い、`describe` / `it` / `expect` / `vi` / `beforeEach` 等は `vitest` から import する。`node:assert` / `assert` / `node:assert/strict` は使わない
+- アサーションは Vitest の `expect` を使い、`describe` / `it` / `expect` / `vi` / `beforeEach` 等は `vitest` から import する（`node:assert` は Biome の lint が禁止している）
 - テスト名は具体的な振る舞いと結果を「〜できる」「〜になる」「〜として機能する」の形で書く。「正しく」「適切に」は使わない（✅ `ボタンを非活性にできる` / ❌ `正しく表示される`）
 - `aria-hidden="true"` の装飾要素（`—` / `↑` / `・` / `全 N 件` 等）を素の `getByText` だけで検証しない。1 要素なら `expect(screen.getByText("—")).toHaveAttribute("aria-hidden", "true")` のようにつなげ、複数なら `container.querySelectorAll('span[aria-hidden="true"]')` で取って `textContent` を検証する
 

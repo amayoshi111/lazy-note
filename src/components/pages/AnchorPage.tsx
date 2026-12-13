@@ -231,7 +231,7 @@ const skippedNoteStyles = css({
 //
 // Coordinate.tsx 側の COORDINATE_LABEL_TEMPLATE と書式が一致する事実は意図的に
 // 二重定義する (= Coordinate と AnchorPage は表示ポリシーが異なるため共通化
-// しない / CLAUDE.md の「過度に抽象化しない」方針)。書式変更時は両ファイルを
+// しない)。書式変更時は両ファイルを
 // 同時更新する運用責任は Tripwire テスト (出力文字列の正規表現マッチ) が担う。
 const ANCHOR_PAGE_HEADING = "Anchor" as const;
 const ANCHOR_PAGE_DESCRIPTION =
