@@ -21,8 +21,7 @@
  * 非スコープ:
  * - ランタイム schema 検証 (型 / 値域 / tone enum) は Issue #547 で
  *   `src/lib/milestonesSchema.ts` (`parseMilestones` / `validateMilestonesStrict`)
- *   として inline 自作実装済み (Zod 等の外部ライブラリは CLAUDE.md
- *   「外部ライブラリの追加は原則しない」に従い不採用)。
+ *   として inline 自作実装済み。
  *   本ファイルは schema 検証では捕まらない「label rename / 日付変更 / tone 変更」
  *   という意味的変更を検知する責務に特化する。
  */

@@ -2,13 +2,11 @@
  * 横串で参照される表示文言の共通定数を集約するモジュール (Issue #629)。
  *
  * 設計方針:
- * - **i18n フレームワークは導入しない** (既存方針 / CLAUDE.md「外部ライブラリ
- *   追加の閾値が高い」を踏襲)。あくまで「複数コンポーネントから参照される
+ * - **i18n フレームワークは導入しない**。あくまで「複数コンポーネントから参照される
  *   素朴な文字列定数」を 1 箇所に集約するだけのモジュール。
  * - **横串で散らばっている文言のみここに置く**。単一ファイル内で完結する文言は
  *   そのファイル内に閉じた定数 (例: `Resurface.tsx` の
- *   `RESURFACE_SECTION_HEADING`) として残し、過度な抽象化を避ける
- *   (CLAUDE.md「過度に抽象化しない」方針)。
+ *   `RESURFACE_SECTION_HEADING`) として残し、過度な抽象化を避ける。
  * - **将来 i18n 化する際の grep 起点**として機能させる。export 名は
  *   `<DOMAIN>_<KEY>` 形式の SCREAMING_SNAKE で揃え、grep で網羅性を
  *   確認しやすくする。
@@ -40,7 +38,7 @@ export const UNTITLED_POST = "無題の記事" as const;
  * サイト名。React 19 ネイティブ Document Metadata で各ページが描画する
  * `<title>` のサフィックス (`... | Lazy Note`) や `og:site_name` に使用する。
  *
- * 横串集約の根拠 (CLAUDE.md「横串で散らばっている文言のみここに置く」):
+ * 横串集約の根拠:
  * - `index.html` の静的 `<title>Lazy Note</title>` (初期フォールバック) と
  *   HomePage / PostDetailPage / AnchorPage の per-page title サフィックスで
  *   同一文言を参照するため、単一ファイル局所定数ではなく横串定数とする。

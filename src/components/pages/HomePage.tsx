@@ -36,7 +36,7 @@ const EXCERPT_ROW_COUNT = 6;
  * トップページは `${SITE_NAME}` のみのシンプルな title とする (記事一覧の
  * ハブであり個別の主題を持たないため)。description はサイト全体の説明を
  * `index.html` の静的 `<meta>` と揃える。これらは単一ファイルで完結する
- * 文言なので、ファイル内 `as const` 定数に閉じる (CLAUDE.md i18nLiterals 基準)。
+ * 文言なので、ファイル内 `as const` 定数に閉じる。
  */
 const HOMEPAGE_META_TITLE = SITE_NAME;
 const HOMEPAGE_META_DESCRIPTION =
