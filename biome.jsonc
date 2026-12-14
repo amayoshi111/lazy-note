@@ -87,7 +87,18 @@
       },
       "style": {
         "useBlockStatements": "error",
-        "useArrayLiterals": "error"
+        "useArrayLiterals": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "node:assert": "テストは Vitest の expect を使う",
+              "node:assert/strict": "テストは Vitest の expect を使う",
+              "assert": "テストは Vitest の expect を使う",
+              "assert/strict": "テストは Vitest の expect を使う"
+            }
+          }
+        }
       },
       "security": {
         "noDangerouslySetInnerHtml": "warn"

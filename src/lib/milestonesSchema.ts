@@ -10,8 +10,7 @@
  *
  * 設計判断 (Issue #547):
  *
- * 1. **Zod 等の外部ライブラリは採用しない**: CLAUDE.md の方針
- *    「外部ライブラリの追加は原則しない」に従い、依存追加コスト
+ * 1. **Zod 等の外部ライブラリは採用しない**: 依存追加コスト
  *    (supply chain / bundle size / lockfile drift) を回避する。
  *    Milestone のスキーマは 3 フィールド × tone enum 3 値だけで、
  *    inline 自作検証で十分にカバーできる。
