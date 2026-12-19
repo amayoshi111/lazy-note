@@ -20,12 +20,6 @@ updates:
     allow:
       - dependency-type: "direct"
       - dependency-type: "indirect"
-    ignore:
-      # jsdom 31.1.0 以降は Bun 1.4.4 でテストが起動しない（undici の interceptors.decompress が Bun に無い）。
-      # Bun が対応したら、この ignore を消す
-      - dependency-name: "jsdom"
-        versions:
-          - ">=31.1.0"
     groups:
       # patch と minor は、パッケージを問わず1本の PR にまとめる。
       # 複数のグループに当てはまる依存は先に書いたグループに入るので、先頭に置く(下のグループに残るのは major だけ)
