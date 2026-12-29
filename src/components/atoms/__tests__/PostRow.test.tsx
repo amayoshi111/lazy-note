@@ -182,36 +182,6 @@ describe("PostRow", () => {
     });
   });
 
-  describe("label (日付の代わりに置く文脈ラベル)", () => {
-    it("label を渡すと日付の代わりに表示できる", () => {
-      render(
-        <MemoryRouter>
-          <PostRow
-            post={buildPost({ createdAt: "2024/01/01 12:34" })}
-            label="もう一度"
-          />
-        </MemoryRouter>,
-      );
-
-      expect(screen.getByText("もう一度")).toBeInTheDocument();
-      expect(screen.queryByText("2024/01/01")).not.toBeInTheDocument();
-    });
-
-    it("label を渡すと著者と読了時間を表示しない", () => {
-      render(
-        <MemoryRouter>
-          <PostRow
-            post={buildPost({ author: "山田花子", readingTimeMinutes: 5 })}
-            label="もう一度"
-          />
-        </MemoryRouter>,
-      );
-
-      expect(screen.queryByText("山田花子")).not.toBeInTheDocument();
-      expect(screen.queryByText("5分で読了")).not.toBeInTheDocument();
-    });
-  });
-
   // 一覧の行のタイトルに `view-transition-name: post-{id}` のインラインスタイルを
   // 付け、PostDetailPage の H1 と同じ name で morph が成立することを検証する。
   describe("View Transitions Hero morph", () => {

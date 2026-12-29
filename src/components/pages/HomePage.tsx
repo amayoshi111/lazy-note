@@ -1,7 +1,6 @@
 import { memo, useId } from "react";
 import { SITE_NAME } from "../../lib/i18nLiterals";
 import type { PostSummary } from "../../lib/markdown";
-import type { ResurfacedEntry } from "../../lib/resurface";
 import {
   pageContainerStyles,
   pageMainStyles,
@@ -11,7 +10,6 @@ import {
 import { FileText } from "../atoms/icons";
 import { PostRow } from "../atoms/PostRow";
 import { EmptyState } from "../common/EmptyState";
-import { Resurface } from "../common/Resurface";
 
 /**
  * HomePage の表示文言定数 (Issue #694)。
@@ -73,22 +71,6 @@ const HomePageMetadata = () => (
 
 interface HomePageProps {
   posts: PostSummary[];
-  /**
-   * Resurface (Issue #492 / N-5) の浮上対象エントリ。
-   *
-   * 算出は呼び出し側 (`pages/index.tsx`) で `selectResurfaced` により行い、
-   * 結果を props として受け取ることで HomePage は純粋にレンダリングに専念する。
-   * null のとき Resurface セクションは描画されない (スロット非表示)。
-   * 既定 null (= 後方互換: 既存テストは影響を受けない)。
-   */
-  resurfaceEntry?: ResurfacedEntry | null;
-  /**
-   * Resurface の表示 OFF フラグ (撤退可能性 / Issue #492 AC)。
-   *
-   * Anchor 企画の「いつでも黙らせられる」要件のため、Resurface を独立に OFF
-   * できる。既定 true (= 通常表示)。
-   */
-  showResurface?: boolean;
 }
 
 /**
@@ -100,75 +82,66 @@ interface HomePageProps {
  * 構成 (上から):
  * - 最新の記事: 先頭 1 件。タイトルを大きくし抜粋を 3 行まで出す
  * - 記事一覧: 残りの記事。先頭 6 件は抜粋つき、それ以降はタイトルだけの行
- * - 過去の記事: Resurface (該当が無ければ出さない)
  *
  * 見出し階層はセクションの見出しが h2、記事タイトルが h3。
  */
-export const HomePage = memo(
-  ({ posts, resurfaceEntry = null, showResurface = true }: HomePageProps) => {
-    // セクション見出しの動的 ID (React 19 useId)。静的 id の重複を避け、
-    // section の aria-labelledby と見出しを紐付ける。
-    // 早期 return (!lead) より前で呼び、Rules of Hooks を守る。
-    const latestHeadingId = useId();
-    const listHeadingId = useId();
+export const HomePage = memo(({ posts }: HomePageProps) => {
+  // セクション見出しの動的 ID (React 19 useId)。静的 id の重複を避け、
+  // section の aria-labelledby と見出しを紐付ける。
+  // 早期 return (!lead) より前で呼び、Rules of Hooks を守る。
+  const latestHeadingId = useId();
+  const listHeadingId = useId();
 
-    const [lead, ...listPosts] = posts;
+  const [lead, ...listPosts] = posts;
 
-    if (!lead) {
-      return (
-        <div className={pageContainerStyles}>
-          {/* Document Metadata は EmptyState 分岐でも同一文言を 1 度だけ描画する
-              (= ルートとして常に 1 つの <title> を保証する)。 */}
-          <HomePageMetadata />
-          <EmptyState
-            icon={FileText}
-            title={HOMEPAGE_EMPTY_STATE_TITLE}
-            description={HOMEPAGE_EMPTY_STATE_DESCRIPTION}
-          />
-        </div>
-      );
-    }
-
+  if (!lead) {
     return (
-      <div className={`${pageContainerStyles} ${pageMainStyles}`}>
-        {/* React 19 ネイティブ Document Metadata。<head> へ hoist される。
-            本ページが描画する <title> はこの 1 つだけ (1 ルート 1 タイトル)。 */}
+      <div className={pageContainerStyles}>
+        {/* Document Metadata は EmptyState 分岐でも同一文言を 1 度だけ描画する
+              (= ルートとして常に 1 つの <title> を保証する)。 */}
         <HomePageMetadata />
-        <div className={sectionStackStyles}>
-          <section aria-labelledby={latestHeadingId}>
-            <h2 id={latestHeadingId} className={sectionLabelStyles}>
-              {HOMEPAGE_LATEST_HEADING}
-            </h2>
-            <PostRow post={lead} variant="lead" />
-          </section>
-
-          {listPosts.length > 0 && (
-            <section aria-labelledby={listHeadingId}>
-              <h2 id={listHeadingId} className={sectionLabelStyles}>
-                {HOMEPAGE_LIST_HEADING}
-              </h2>
-              <ul>
-                {listPosts.map((post, index) => (
-                  <PostRow
-                    key={post.id}
-                    post={post}
-                    as="li"
-                    variant={index < EXCERPT_ROW_COUNT ? "default" : "compact"}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {/* Resurface: Anchor 顔3「再浮上」(Issue #492 / N-5)。
-              新着の下に独立したセクションで置き、過去記事を 1 件浮上させる。
-              - resurfaceEntry===null または showResurface===false で非表示
-                (Resurface コンポーネント側で early return)。 */}
-          <Resurface entry={resurfaceEntry} show={showResurface} />
-        </div>
+        <EmptyState
+          icon={FileText}
+          title={HOMEPAGE_EMPTY_STATE_TITLE}
+          description={HOMEPAGE_EMPTY_STATE_DESCRIPTION}
+        />
       </div>
     );
-  },
-);
+  }
+
+  return (
+    <div className={`${pageContainerStyles} ${pageMainStyles}`}>
+      {/* React 19 ネイティブ Document Metadata。<head> へ hoist される。
+            本ページが描画する <title> はこの 1 つだけ (1 ルート 1 タイトル)。 */}
+      <HomePageMetadata />
+      <div className={sectionStackStyles}>
+        <section aria-labelledby={latestHeadingId}>
+          <h2 id={latestHeadingId} className={sectionLabelStyles}>
+            {HOMEPAGE_LATEST_HEADING}
+          </h2>
+          <PostRow post={lead} variant="lead" />
+        </section>
+
+        {listPosts.length > 0 && (
+          <section aria-labelledby={listHeadingId}>
+            <h2 id={listHeadingId} className={sectionLabelStyles}>
+              {HOMEPAGE_LIST_HEADING}
+            </h2>
+            <ul>
+              {listPosts.map((post, index) => (
+                <PostRow
+                  key={post.id}
+                  post={post}
+                  as="li"
+                  variant={index < EXCERPT_ROW_COUNT ? "default" : "compact"}
+                />
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+});
 
 HomePage.displayName = "HomePage";

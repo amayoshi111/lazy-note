@@ -189,7 +189,7 @@ button:focus {
  * - 未対応ブラウザ (Safari 17 以前等) では本ルール自体が無視され、通常の遷移と
  *   なるため graceful degrade で機能する (Issue #397 AC v)。
  *
- * 注意: post-{id} の名前付与は各コンポーネント側 (PostRow / Resurface /
+ * 注意: post-{id} の名前付与は各コンポーネント側 (PostRow /
  * PostDetailPage) のインラインスタイルで行う。本 CSS では root と name 付き
  * 要素共通のアニメーション挙動のみを定義する。
  */

@@ -289,7 +289,7 @@ interface PostDetailPageProps {
   olderPost: PostSummary | null;
   newerPost: PostSummary | null;
   /**
-   * Coordinate (Issue #491 / Anchor の3つの顔のひとつ「座標」) 用節目データ。
+   * Coordinate (Issue #491 / Anchor の2つの顔のひとつ「座標」) 用節目データ。
    *
    * 親 (`pages/posts/Post.tsx`) で `datasources/milestones.json` を JSON
    * import して渡す。本コンポーネントは `inferPublishedAt(post.id)` で
@@ -304,8 +304,8 @@ interface PostDetailPageProps {
   /**
    * Coordinate の表示 OFF フラグ (撤退可能性 / epic #487)。
    *
-   * Anchor 企画は「いつでも黙らせられる」設計要件。Resurface と同じ命名
-   * (`show*` 親側変数 + 子側 `show` prop) で揃える。
+   * Anchor 企画は「いつでも黙らせられる」設計要件。命名は
+   * `show*` 親側変数 + 子側 `show` prop で揃える。
    *
    * Issue #533: 本フラグは「明示的に OFF にしたいとき専用」のスイッチで、
    * 既定 true (= 通常時は何も指定せず Coordinate を描画する) として扱う。
@@ -370,7 +370,7 @@ export const PostDetailPage = ({
               readingTimeMinutes={post.readingTimeMinutes}
             />
             {/*
-             * Coordinate (Issue #491 / Anchor の3つの顔のひとつ「座標」):
+             * Coordinate (Issue #491 / Anchor の2つの顔のひとつ「座標」):
              * メタ情報の直下に「{label} から N 日目」を静かに一行で添える。
              * publishedAt 推定不可・座標 0 件・milestones 空・showCoordinate=false の
              * いずれかで何も描画しない (Coordinate 内部で early return)。

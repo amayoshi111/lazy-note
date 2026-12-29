@@ -128,7 +128,7 @@ interface AnchorPageProps {
  *   する (= 不自然な空 list 表示を回避)
  *
  * デザイン語彙:
- * - Resurface / Coordinate と同じ補助情報トーン (fg.muted / border.subtle)
+ * - Coordinate と同じ補助情報トーン (fg.muted / border.subtle)
  * - ホームの記事一覧と同じ行の組み (左に日付、中央に名称、右に補助情報)
  *
  * AA 担保 (calculateContrast.ts による実測値):

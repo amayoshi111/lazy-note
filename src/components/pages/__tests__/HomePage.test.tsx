@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import type { Post, PostSummary } from "../../../lib/markdown";
-import type { ResurfacedEntry } from "../../../lib/resurface";
 import { buildPulseForbiddenVocabRegex } from "../../../test/forbiddenVocab";
 import { HomePage } from "../HomePage";
 
@@ -227,123 +226,14 @@ describe("HomePage", () => {
     });
   });
 
-  // ===================================================================
-  // Resurface 連携 (Issue #492 / N-5)
-  //
-  // HomePage は resurfaceEntry props を受け取り、Resurface セクションを描画する。
-  //showResurface=false で OFF にできる。
-  // ===================================================================
-  describe("Resurface 連携 (Issue #492)", () => {
-    const buildEntry = (
-      overrides: Partial<ResurfacedEntry> = {},
-    ): ResurfacedEntry => ({
-      post: {
-        id: "20240101120000",
-        title: "再浮上した記事",
-        createdAt: "2024-01-01",
-        author: "amkkr",
-        excerpt: "過去の声",
-        readingTimeMinutes: 2,
-      },
-      reason: { kind: "silence", lastPostDaysAgo: 45, sub: "yearAgo" },
-      ...overrides,
-    });
+  it("Pulse 思想禁則語彙 (投稿頻度など) が現れない", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <HomePage posts={buildMockPosts(3)} />
+      </MemoryRouter>,
+    );
 
-    it("resurfaceEntry を渡すと Resurface セクションが描画される", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage posts={posts} resurfaceEntry={buildEntry()} />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.getByRole("region", { name: "過去の記事" }),
-      ).toBeInTheDocument();
-    });
-
-    it("resurfaceEntry=null のとき Resurface セクションは描画されない", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage posts={posts} resurfaceEntry={null} />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("resurfaceEntry を省略すると Resurface セクションは描画されない (後方互換)", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage posts={posts} />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    // Anchor 企画の「いつでも黙らせられる」要件 (Issue #492 AC: 撤退可能性)。
-    // showResurface=false を渡したとき、resurfaceEntry が非 null でも
-    // Resurface セクションが描画されないことを保証する。
-    it("showResurface=false のとき entry があっても Resurface は描画されない (撤退スイッチ)", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            resurfaceEntry={buildEntry()}
-            showResurface={false}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("showResurface=true (既定相当) のとき entry があれば Resurface が描画される (対称ケース)", () => {
-      // 上記の showResurface=false と対称になることを明示するためのテスト。
-      // 既存の「resurfaceEntry を渡すと描画される」テストは showResurface を省略
-      // (= 既定 true) しているが、明示的に true を渡したケースも担保する。
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            resurfaceEntry={buildEntry()}
-            showResurface={true}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.getByRole("region", { name: "過去の記事" }),
-      ).toBeInTheDocument();
-    });
-
-    it("Resurface を含む HomePage 全体に Pulse 思想禁則語彙が現れない", () => {
-      // 語彙の網羅は src/test/forbiddenVocab.ts に集約してあり、
-      // Coordinate / Resurface / AnchorPage と共通の禁則語彙集を参照する
-      // (Issue #540)。HomePage は Resurface セクションを内包するため、
-      // ページ統合状態でも抽象指標語彙が漏れていないことを Tripwire で
-      // 防御する。
-      const posts = buildMockPosts(3);
-      const { container } = render(
-        <MemoryRouter>
-          <HomePage posts={posts} resurfaceEntry={buildEntry()} />
-        </MemoryRouter>,
-      );
-
-      const text = container.textContent ?? "";
-      expect(text).not.toMatch(buildPulseForbiddenVocabRegex());
-    });
+    expect(container.textContent).not.toMatch(buildPulseForbiddenVocabRegex());
   });
 
   describe("Document Metadata (React 19 ネイティブ metadata)", () => {

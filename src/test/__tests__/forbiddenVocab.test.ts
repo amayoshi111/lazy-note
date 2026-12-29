@@ -7,7 +7,7 @@ import {
 /**
  * Pulse 思想禁則語彙 (Issue #540) の共通定数自体のサニティテスト。
  *
- * 個別 Tripwire テスト (Coordinate / Resurface / AnchorPage / HomePage) は
+ * 個別 Tripwire テスト (Coordinate / AnchorPage / HomePage) は
  * 「実描画テキストがこの語彙にマッチしないこと」を検査する。本テストはその
  * 上流で「定数自体が壊れていないこと」(初期 8 語を含む / 重複がない / regex
  * が想定通り構築される) を保証する。
@@ -46,7 +46,7 @@ describe("forbiddenVocab (Pulse 思想禁則語彙)", () => {
     const regex = buildPulseForbiddenVocabRegex();
     expect("こんにちは").not.toMatch(regex);
     expect("社会復帰から 10 日目").not.toMatch(regex);
-    expect("過去の記事").not.toMatch(regex);
+    expect("最新の記事").not.toMatch(regex);
   });
 
   it("呼び出すたびに新しい RegExp インスタンスを返す (状態汚染を避けるため)", () => {
