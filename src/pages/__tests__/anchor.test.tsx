@@ -14,13 +14,8 @@ describe("Anchorコンポーネント", () => {
       vi.clearAllMocks();
       mockUsePosts.mockReturnValue({
         posts: [],
-        allPosts: [],
         loading: false,
         error: "ネットワークエラー",
-        currentPage: 1,
-        totalPages: 0,
-        totalPosts: 0,
-        setCurrentPage: vi.fn(),
       });
 
       render(
