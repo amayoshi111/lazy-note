@@ -25,8 +25,8 @@ import {
 
 interface AnchorPageProps {
   /**
-   * 全期間の記事一覧 (ページング前)。親 (`pages/anchor.tsx`) で `usePosts` から
-   * `allPosts` を受け取り、本コンポーネントはそれをそのまま「各記事の座標」リスト
+   * 全期間の記事一覧。親 (`pages/anchor.tsx`) で `usePosts` から
+   * `posts` を受け取り、本コンポーネントはそれをそのまま「各記事の座標」リスト
    * に変換して描画する。
    *
    * **表示順契約 (Issue #543)**: 各記事の座標セクションでの表示順は、本配列の

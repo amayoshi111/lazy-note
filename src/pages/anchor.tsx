@@ -31,7 +31,7 @@ import { parseMilestones } from "../lib/milestonesSchema";
  * 表示順の責務 (Issue #543):
  * - AnchorPage は受け取った `posts` / `milestones` の配列順をそのまま描画する
  *   契約 (= 内部で再ソートしない)。本ファイルが「どの順で見せるか」を決める。
- * - `posts`: `usePosts()` が返す `allPosts` をそのまま渡す。`allPosts` は
+ * - `posts`: `usePosts()` が返す `posts` をそのまま渡す。`posts` は
  *   `src/lib/markdown.ts` の `loadPostSummaries()` が id (= timestamp
  *   `YYYYMMDDhhmmss`) 降順に並べた配列。
  * - `milestones`: `milestones.json` の配列順をそのまま渡す (= ファイル上の
@@ -78,7 +78,7 @@ import { parseMilestones } from "../lib/milestonesSchema";
 const MILESTONES: readonly Milestone[] = parseMilestones(milestonesData);
 
 const Anchor = () => {
-  const { allPosts, loading, error } = usePosts();
+  const { posts, loading, error } = usePosts();
 
   // 失敗を 0 件と取り違えないよう、AnchorPage の 0 件表示もヘッダーの件数も出さない
   if (error) {
@@ -99,11 +99,11 @@ const Anchor = () => {
   // 運営者の全件確認はローカルで showHeavy={true} を渡すか
   // milestones.json を直読みして行う。URL クエリでの出し分けはしない。
   return (
-    <Layout postCount={loading ? undefined : allPosts.length}>
+    <Layout postCount={loading ? undefined : posts.length}>
       {loading ? (
         <CardSkeleton />
       ) : (
-        <AnchorPage posts={allPosts} milestones={MILESTONES} />
+        <AnchorPage posts={posts} milestones={MILESTONES} />
       )}
     </Layout>
   );

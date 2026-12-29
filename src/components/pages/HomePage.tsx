@@ -11,7 +11,6 @@ import {
 import { FileText } from "../atoms/icons";
 import { PostRow } from "../atoms/PostRow";
 import { EmptyState } from "../common/EmptyState";
-import { Pagination } from "../common/Pagination";
 import { Resurface } from "../common/Resurface";
 
 /**
@@ -74,9 +73,6 @@ const HomePageMetadata = () => (
 
 interface HomePageProps {
   posts: PostSummary[];
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
   /**
    * Resurface (Issue #492 / N-5) の浮上対象エントリ。
    *
@@ -102,31 +98,23 @@ interface HomePageProps {
  * (以前のカードのグリッドは枠の高さが先に決まり、短い記事で枠の中が空いていた)。
  *
  * 構成 (上から):
- * - 最新の記事: 1 ページ目の先頭 1 件。タイトルを大きくし抜粋を 3 行まで出す
+ * - 最新の記事: 先頭 1 件。タイトルを大きくし抜粋を 3 行まで出す
  * - 記事一覧: 残りの記事。先頭 6 件は抜粋つき、それ以降はタイトルだけの行
- * - 過去の記事: Resurface (1 ページ目のみ。該当が無ければ出さない)
- *
- * 2 ページ目以降の先頭は「最新」ではないので、「最新の記事」を出さず全件を
- * 記事一覧に並べる。
+ * - 過去の記事: Resurface (該当が無ければ出さない)
  *
  * 見出し階層はセクションの見出しが h2、記事タイトルが h3。
  */
 export const HomePage = memo(
-  ({
-    posts,
-    currentPage,
-    totalPages,
-    onPageChange,
-    resurfaceEntry = null,
-    showResurface = true,
-  }: HomePageProps) => {
+  ({ posts, resurfaceEntry = null, showResurface = true }: HomePageProps) => {
     // セクション見出しの動的 ID (React 19 useId)。静的 id の重複を避け、
     // section の aria-labelledby と見出しを紐付ける。
-    // 早期 return (posts.length === 0) より前で呼び、Rules of Hooks を守る。
+    // 早期 return (!lead) より前で呼び、Rules of Hooks を守る。
     const latestHeadingId = useId();
     const listHeadingId = useId();
 
-    if (posts.length === 0) {
+    const [lead, ...listPosts] = posts;
+
+    if (!lead) {
       return (
         <div className={pageContainerStyles}>
           {/* Document Metadata は EmptyState 分岐でも同一文言を 1 度だけ描画する
@@ -141,23 +129,18 @@ export const HomePage = memo(
       );
     }
 
-    const lead = currentPage === 1 ? posts[0] : undefined;
-    const listPosts = lead ? posts.slice(1) : posts;
-
     return (
       <div className={`${pageContainerStyles} ${pageMainStyles}`}>
         {/* React 19 ネイティブ Document Metadata。<head> へ hoist される。
             本ページが描画する <title> はこの 1 つだけ (1 ルート 1 タイトル)。 */}
         <HomePageMetadata />
         <div className={sectionStackStyles}>
-          {lead && (
-            <section aria-labelledby={latestHeadingId}>
-              <h2 id={latestHeadingId} className={sectionLabelStyles}>
-                {HOMEPAGE_LATEST_HEADING}
-              </h2>
-              <PostRow post={lead} variant="lead" />
-            </section>
-          )}
+          <section aria-labelledby={latestHeadingId}>
+            <h2 id={latestHeadingId} className={sectionLabelStyles}>
+              {HOMEPAGE_LATEST_HEADING}
+            </h2>
+            <PostRow post={lead} variant="lead" />
+          </section>
 
           {listPosts.length > 0 && (
             <section aria-labelledby={listHeadingId}>
@@ -179,19 +162,10 @@ export const HomePage = memo(
 
           {/* Resurface: Anchor 顔3「再浮上」(Issue #492 / N-5)。
               新着の下に独立したセクションで置き、過去記事を 1 件浮上させる。
-              - currentPage === 1 のときのみ表示する。
               - resurfaceEntry===null または showResurface===false で非表示
                 (Resurface コンポーネント側で early return)。 */}
-          {currentPage === 1 && (
-            <Resurface entry={resurfaceEntry} show={showResurface} />
-          )}
+          <Resurface entry={resurfaceEntry} show={showResurface} />
         </div>
-
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={onPageChange}
-        />
       </div>
     );
   },
