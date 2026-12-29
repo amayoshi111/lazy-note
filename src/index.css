@@ -87,7 +87,7 @@
  * R-5 (Issue #393) で button のグローバル focus を再設計。
  * - WebKit デフォルトの outline は二重リング (box-shadow) と重畳して形状を
  *   破壊するため、:focus 時は outline:none に統一する。
- * - 個別 atom (Button / Link / ThemeToggle) では `src/styles/focusRing.ts`
+ * - 個別の部品 (Link / ThemeToggle) では `src/styles/focusRing.ts`
  *   の二重リング (box-shadow) で focus-visible を描画する。
  * - 旧実装の `button:focus-visible { outline: 2px solid ... }` は CSS Cascade
  *   Layers の規則上 un-layered として any layer よりも優先され、Panda の
