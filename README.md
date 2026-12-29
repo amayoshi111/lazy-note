@@ -141,7 +141,6 @@ bun run new-post
 src/
 ├── components/       # コンポーネント
 │   ├── atoms/        # 基本的な UI コンポーネント
-│   │   ├── Button.tsx
 │   │   ├── Link.tsx
 │   │   ├── PostRow.tsx   # 記事一覧の 1 行
 │   │   └── icons/    # アイコンコンポーネント群
@@ -150,7 +149,6 @@ src/
 │   │   ├── EmptyState.tsx
 │   │   ├── MetaInfo.tsx
 │   │   ├── Coordinate.tsx
-│   │   ├── Pagination.tsx
 │   │   ├── PostNavigation.tsx
 │   │   ├── TableOfContents.tsx
 │   │   ├── ImageLightbox.tsx
