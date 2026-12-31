@@ -108,7 +108,7 @@ describe("datasources/milestones.json 意味的スナップショット (Issue #
  * 背景:
  * 本番 `datasources/milestones.json` の `label` に Pulse 思想の禁則語彙
  * (例: 「投稿頻度」「平均間隔」「執筆ペース」等。`src/test/forbiddenVocab.ts`
- * に集約) が混入すると、AnchorPage / Coordinate / Resurface などの組合せ
+ * に集約) が混入すると、AnchorPage / Coordinate などの組合せ
  * Tripwire で初めて検知される構造だった。これは「label そのものの妥当性」を
  * 描画層で間接的に検査することになり、責務が不適切に表示層側へ流出していた。
  *

@@ -62,7 +62,7 @@
 
 ## スタイリング
 
-スタイルは Panda CSS の `css()` で書く。`cva` recipe を使うのは、Tripwire テストの中核となる atom で、かつ variant / size の組み合わせが多く recipe にまとめると見通しが良くなる場合だけ（現状は `Button` と `Link` のみ）。variant があるだけでは `cva` にしない（例: `PostRow` は `css()` のスタイルオブジェクト lookup）。
+スタイルは Panda CSS の `css()` で書く。`cva` recipe を使うのは、Tripwire テストの中核となる atom で、かつ variant / size の組み合わせが多く recipe にまとめると見通しが良くなる場合だけ（現状は `Link` のみ）。variant があるだけでは `cva` にしない（例: `PostRow` は `css()` のスタイルオブジェクト lookup）。
 
 ### 文字・余白・レイアウトの規定（デジタル庁デザインシステム）
 

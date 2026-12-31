@@ -24,11 +24,6 @@ interface PostRowProps {
   variant?: PostRowVariant;
   /** 外側の要素。リスト (`ul`) の中では "li" を指定する */
   as?: "article" | "li";
-  /**
-   * 日付の代わりに左の列へ置く文脈ラベル (例: 「もう一度」)。
-   * 指定すると、右の列の著者・読了時間も出さない (「過去の記事」用)。
-   */
-  label?: string;
 }
 
 /**
@@ -94,14 +89,6 @@ const dateStyles = css({
   textStyle: "std-16n-170",
   color: "fg.secondary",
   fontVariantNumeric: "tabular-nums",
-});
-
-// 左の列に文脈ラベルを置くとき。
-const labelStyles = css({
-  gridColumn: { base: "1 / -1", lg: "1 / span 2" },
-  gridRow: "1",
-  textStyle: "std-16b-170",
-  color: "fg.primary",
 });
 
 // 中央の列 (タイトルと抜粋)。2 段に積んだときも 1 行を 640px までに抑える。
@@ -173,7 +160,7 @@ const excerptClampStyles: Partial<Record<PostRowVariant, string>> = {
 };
 
 export const PostRow = memo(
-  ({ post, variant = "default", as: Tag = "article", label }: PostRowProps) => {
+  ({ post, variant = "default", as: Tag = "article" }: PostRowProps) => {
     // Hero morph (Issue #397): タイトルに `view-transition-name: post-{id}` を付け、
     // 記事詳細 (PostDetailPage) の H1 と morph させる。
     const heroNameStyle: CSSProperties = {
@@ -187,13 +174,9 @@ export const PostRow = memo(
         data-variant={variant}
         data-token-border={rowBorderTokens[variant]}
       >
-        {label === undefined ? (
-          <p className={dateStyles}>
-            {extractPostDate(post.createdAt) || DATE_FALLBACK}
-          </p>
-        ) : (
-          <p className={labelStyles}>{label}</p>
-        )}
+        <p className={dateStyles}>
+          {extractPostDate(post.createdAt) || DATE_FALLBACK}
+        </p>
         <div className={bodyStyles}>
           <h3 className={titleVariantStyles[variant]} style={heroNameStyle}>
             <Link
@@ -211,13 +194,11 @@ export const PostRow = memo(
             </p>
           )}
         </div>
-        {label === undefined && (
-          <p className={metaStyles}>
-            <span>{post.author || AUTHOR_FALLBACK}</span>
-            <span aria-hidden="true">・</span>
-            <span>{buildReadingTimeLabel(post.readingTimeMinutes)}</span>
-          </p>
-        )}
+        <p className={metaStyles}>
+          <span>{post.author || AUTHOR_FALLBACK}</span>
+          <span aria-hidden="true">・</span>
+          <span>{buildReadingTimeLabel(post.readingTimeMinutes)}</span>
+        </p>
       </Tag>
     );
   },

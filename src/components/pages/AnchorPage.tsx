@@ -25,8 +25,8 @@ import {
 
 interface AnchorPageProps {
   /**
-   * 全期間の記事一覧 (ページング前)。親 (`pages/anchor.tsx`) で `usePosts` から
-   * `allPosts` を受け取り、本コンポーネントはそれをそのまま「各記事の座標」リスト
+   * 全期間の記事一覧。親 (`pages/anchor.tsx`) で `usePosts` から
+   * `posts` を受け取り、本コンポーネントはそれをそのまま「各記事の座標」リスト
    * に変換して描画する。
    *
    * **表示順契約 (Issue #543)**: 各記事の座標セクションでの表示順は、本配列の
@@ -128,7 +128,7 @@ interface AnchorPageProps {
  *   する (= 不自然な空 list 表示を回避)
  *
  * デザイン語彙:
- * - Resurface / Coordinate と同じ補助情報トーン (fg.muted / border.subtle)
+ * - Coordinate と同じ補助情報トーン (fg.muted / border.subtle)
  * - ホームの記事一覧と同じ行の組み (左に日付、中央に名称、右に補助情報)
  *
  * AA 担保 (calculateContrast.ts による実測値):
