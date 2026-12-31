@@ -540,11 +540,11 @@ describe("マージン僅少警告ライン", () => {
 });
 
 describe("Issue #537: fg.muted 補助情報の WCAG 1.4.3 AA (4.5:1) 検証", () => {
-  // Issue #491 (Coordinate) / Issue #492 (Resurface) の DA レビュー軽微指摘
+  // Issue #491 (Coordinate) などの DA レビュー軽微指摘
   // (Issue #537) への対応。Coordinate は `fg.muted` を bg.surface 上に置く前提で
   // 「WCAG 1.4.3 AA (4.5:1) を満たす」と JSDoc に書かれているが、数値検証が
   // 未追加だった。本 describe で fg.muted を補助情報文字色として使うパターン
-  // (Coordinate / Resurface の見出し等) を全 bg 階層について Tripwire 化する。
+  // (Coordinate 等) を全 bg 階層について Tripwire 化する。
   //
   // ─────────────────────────────────────────────────────────────────────────
   // 設計判断: 上限ガード (AAA 超過の最大値) は採用しない (Issue #645)
@@ -619,7 +619,7 @@ describe("Issue #537: fg.muted 補助情報の WCAG 1.4.3 AA (4.5:1) 検証", ()
   //     最低値は bg.elevated (sumi-600) 上の 5.39:1 で、AAA 未達ながら AA pass。
 
   it("fg.muted × bg.surface (light) が WCAG 1.4.3 AA 4.5:1 を満たす", () => {
-    // Coordinate / Resurface 見出しが想定する主要配置。
+    // Coordinate が想定する主要配置。
     // 実測 6.17:1: AA pass / AAA (7.0:1) 未達。
     const r = ratio(
       semanticColorTokens.fgMuted.light,

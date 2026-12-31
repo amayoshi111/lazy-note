@@ -591,13 +591,9 @@ describe("computeElapsed: 層2=経過 (暦上の経過日数)", () => {
 /**
  * Tripwire: toJstCalendarDate の throw 契約を固定する (Issue #746)
  *
- * 本ブランチで resurface 側の `isoToCalendarDate` (null 返し) を本関数 (throw) に
- * 統合した際、「呼び出し元 (resolveAndSortPosts) は inferPublishedAt が
- * isIso8601 検証済みの ISO 文字列のみを渡すため invalid は到達不能」という前提で
- * null 分岐をデッドコードとみなし削除した。
- *
- * この前提が将来崩れ (例: 検証を経ない経路から invalid な値が渡る) たときに
- * 早期検知するための網。toJstCalendarDate が invalid 入力で throw することを固定し、
+ * 呼び出し元は `inferPublishedAt` が検証済みの ISO 文字列だけを渡す前提で、この前提が
+ * 将来崩れ (例: 検証を経ない経路から invalid な値が渡る) たときに早期検知するための網。
+ * toJstCalendarDate が invalid 入力で throw することを固定し、
  * 万一サイレントに不正値を受け入れる実装に退行したらこのテストで気づける。
  */
 describe("toJstCalendarDate: 不正入力の throw 契約 (Tripwire / Issue #746)", () => {

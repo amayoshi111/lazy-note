@@ -26,15 +26,14 @@ interface CoordinateProps {
   /**
    * 表示 OFF フラグ (撤退可能性 / epic #487)。
    *
-   * Anchor 企画は「いつでも黙らせられる」ことを設計要件とする。Resurface と
-   * 同じ命名 (`show` prop + 親側の `show*` 状態変数) で揃え、Coordinate を
+   * Anchor 企画は「いつでも黙らせられる」ことを設計要件とする。Coordinate を
    * 独立に OFF にできるようにする。既定 true。
    */
   show?: boolean;
 }
 
 /**
- * Coordinate — Anchor の3つの顔のひとつ「座標」(Issue #491 / epic #487)。
+ * Coordinate — Anchor の2つの顔のひとつ「座標」(Issue #491 / epic #487)。
  *
  * 記事詳細ページの MetaInfo 近傍に、運営者の個人史座標
  * (「{label} から N 日目」) を **静かに** 一行で並べる。
@@ -44,7 +43,7 @@ interface CoordinateProps {
  *   が filter で除外)
  * - **tone: "heavy" の節目は除外する** (重い節目は座標として静かに隠す)
  * - 座標 0 件のときコンポーネント自体を非表示にして空欄を作らない
- * - 表示 OFF フラグ (`show`) で独立に黙らせられる (Resurface と同じ命名)
+ * - 表示 OFF フラグ (`show`) で独立に黙らせられる
  *
  * a11y:
  * - 内部の `<ul>` に `aria-label="個人史座標"` を付与し SR への意味付け

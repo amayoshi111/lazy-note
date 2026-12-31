@@ -4,8 +4,8 @@
 > **想定読者**: Anchor を運用する **運営者本人**、および将来 Anchor 関連
 > コードを変更するコントリビュータ
 
-Anchor は epic #487 で導入された「個人史座標」機能の総称。3 つの顔
-(Coordinate / Resurface / Cast) と、運用画面の補助ページ AnchorPage
+Anchor は epic #487 で導入された「個人史座標」機能の総称。2 つの顔
+(Coordinate / Cast) と、運用画面の補助ページ AnchorPage
 (`/anchor`)、そしてそれら全体を支える節目データ
 (`datasources/milestones.json`) からなる。
 
@@ -13,18 +13,20 @@ Anchor は epic #487 で導入された「個人史座標」機能の総称。3 
 節目データ (`milestones.json`) の編集方法は
 [`docs/MILESTONES.md`](./MILESTONES.md) に分離している。
 
-## 3 つの顔 + 補助の運用ページ
+3 つ目の顔だった Resurface (ホームの「過去の記事」枠、#492) は、2026-12 に記事一覧の
+ページ送りをやめて全記事を 1 ページに並べたため、浮上させる記事が無くなり削除した。
 
-「3 つの顔」(Coordinate / Resurface / Cast) が読者・運営者の通常導線で
+## 2 つの顔 + 補助の運用ページ
+
+「2 つの顔」(Coordinate / Cast) が読者・運営者の通常導線で
 動く本体機能。AnchorPage (`/anchor`) は別軸の「運用画面」として独立に
-位置付ける (= 3 つの顔の一つではない)。
+位置付ける (= 2 つの顔の一つではない)。
 
-### 3 つの顔と該当 Issue
+### 2 つの顔と該当 Issue
 
 | 顔             | 役割 (一言)                  | 設計 Issue |
 | -------------- | ---------------------------- | ---------- |
 | **Coordinate** | 記事詳細に「N 日目」を添える | #491       |
-| **Resurface**  | 過去記事を 1 件浮上させる    | #492       |
 | **Cast**       | .md に火種コメントを仕込む   | #490       |
 
 各「顔」の役割の詳述:
@@ -32,9 +34,6 @@ Anchor は epic #487 で導入された「個人史座標」機能の総称。3 
 - **Coordinate (層1=座標)**: 記事詳細の MetaInfo 直下に
   「{label} から N 日目」を一行で添える経路。記事を読む読者に
   個人史座標を静かに提示する
-- **Resurface**: HomePage の新着エリア下に独立スロットを設け、
-  過去記事を 1 件浮上させる経路。3 経路 (沈黙トリガー / 暦の節目 /
-  節目記念日) を `selectResurfaced` でまとめて扱う
 - **Cast**: `bun run new-post` 実行時に生成される .md の本文直前に
   「今日の座標」HTML コメントを仕込む経路。読者画面では
   `sanitizePostHtml` により除去され、運営者向けメモとして機能する
@@ -47,17 +46,17 @@ Anchor は epic #487 で導入された「個人史座標」機能の総称。3 
 
 `/anchor` 配下に置かれた運用画面用のページ。
 `src/pages/anchor.tsx` から `src/components/pages/AnchorPage.tsx` を
-呼び出して描画する。3 つの顔とは独立した、運営者向けの可視化面。
+呼び出して描画する。2 つの顔とは独立した、運営者向けの可視化面。
 
-- **節目を全件 (`heavy` を含む) 一覧表示する**: Coordinate / Resurface とは
+- **節目を全件 (`heavy` を含む) 一覧表示する**: Coordinate とは
   異なるポリシー。運用画面として「いま何が登録されているか」を透明に
   確認できることを優先する。詳細は次節「`heavy` 表示ポリシー」を参照。
 - **各記事ごとの座標 (Coordinate と同じ「{label} から N 日目」) を素朴に
   並べる**: 「過剰な可視化 (グラフ / 統計) は出さない」Pulse 思想を継承
   (詳細は `AnchorPage.tsx` の JSDoc を参照)。
 - **入力データ**: `pages/anchor.tsx` で `datasources/milestones.json` を
-  JSON import して `AnchorPage` に渡す。`pages/index.tsx` /
-  `pages/posts/Post.tsx` と同じ参照経路。
+  JSON import して `AnchorPage` に渡す。`pages/posts/Post.tsx` と同じ
+  参照経路。
 
 #### `heavy` 表示ポリシー (Issue #545 → Issue #839 で再評価・更新)
 
@@ -107,12 +106,11 @@ Anchor は epic #487 で導入された「個人史座標」機能の総称。3 
 > 「2. 運用画面の透明性」は `showHeavy={true}` の運営者全件確認パスの根拠として
 > 引き続き有効。
 
-**3 つの面の比較**:
+**面ごとの比較**:
 
 | 面                           | `heavy` の扱い                         | 設計意図                                           |
 | ---------------------------- | -------------------------------------- | -------------------------------------------------- |
 | Coordinate (#491)            | 表示しない (静かに隠す)                | 記事を読みに来た読者に重い節目を繰り返さない       |
-| Resurface (#492)             | 表示しない (節目記念日経路のみ)        | 過去の重い節目を「記念日」として浮上させない        |
 | **AnchorPage 読者面 (既定)** | **抑制する** (`showHeavy=false`)       | 読者導線化 (#839) に伴い不意に突きつけない配慮      |
 | **AnchorPage 運営者面**      | **表示する (全件)** (`showHeavy=true`) | ローカルでの全件確認 = 運用画面の透明性 (#545 由来) |
 
@@ -122,20 +120,20 @@ Anchor は epic #487 で導入された「個人史座標」機能の総称。3 
    (公開 GitHub リポジトリ) で管理されており、`git log` / `git blame` を経由して
    既に誰でも参照可能。AnchorPage で隠したところで機密性は獲得できない
    (= 隠す側の効果が薄い)。
-2. **運用画面の透明性を優先**: `/anchor` は「3 つの顔」とは独立した **運営者
+2. **運用画面の透明性を優先**: `/anchor` は「2 つの顔」とは独立した **運営者
    向けの可視化面** (= 何が登録されているか確認する場) として位置付けられる。
    ここで heavy を非表示にすると、運営者が「いま heavy が何件登録されている
    か」を別経路 (.json を直接開く等) で確認する必要が出てしまい、運用画面の
    存在意義 (= 一覧性) が失われる。
 3. **読者導線の主面ではない**: 読者が日常的に踏む導線は HomePage / 記事詳細
    ページであり、`/anchor` は能動的に URL を踏まないと到達しない補助ページ。
-   読者保護の主戦場は Coordinate / Resurface 側であり、そちらでは heavy を
+   読者保護の主戦場は Coordinate 側であり、そちらでは heavy を
    引き続き隠す (二段構えの設計)。
 
-したがって AnchorPage は「3 つの面のうち、(運営者面 = `showHeavy={true}` の
+したがって AnchorPage は「上の表の面のうち、(運営者面 = `showHeavy={true}` の
 とき) heavy を全件出しうる唯一の面」となる。この非対称性は **意図的** で、
-Coordinate / Resurface との一貫性違反ではない。**読者面 (既定 =
-`showHeavy=false`) では他の 2 面と同様に heavy を抑制する** (Issue #839 で
+Coordinate との一貫性違反ではない。**読者面 (既定 =
+`showHeavy=false`) では Coordinate と同様に heavy を抑制する** (Issue #839 で
 読者導線化したため。上記「現行ポリシー」を参照)。
 
 **撤退戦略 (運営者が将来 heavy を /anchor から隠したくなった場合)**:
@@ -145,8 +143,7 @@ Coordinate / Resurface との一貫性違反ではない。**読者面 (既定 =
 1. **個別 heavy 節目の `milestones.json` からの削除 (最小粒度)**:
    特定の `tone === "heavy"` 節目だけが懸念であれば、その節目自体を
    `datasources/milestones.json` から削除する。/anchor の節目一覧から消える
-   と同時に、Cast 火種コメント / Resurface 節目記念日 (heavy 除外なので
-   元から発火していない) / Coordinate (元から非表示) からも消える。
+   と同時に、Cast 火種コメント / Coordinate (元から非表示) からも消える。
    **影響範囲が広い** (= Anchor の他の面にも波及する) ため、heavy を Cast
    火種で残したい場合は次の案を検討する。
 2. **`milestones.json` の `tone` 体系から `heavy` を全廃 (運用ルール変更)**:
@@ -155,7 +152,7 @@ Coordinate / Resurface との一貫性違反ではない。**読者面 (既定 =
    そもそも登録しない運用にすれば、表示の出し分けロジックは不要のまま
    AnchorPage のコード変更なしで完結する。コード変更が不要な点が利点。
    ただし、heavy を意識した既存ロジック (`Coordinate.tsx` の `c.tone !== "heavy"`
-   フィルタ / `resurface.ts` 節目記念日経路の heavy 除外 / `scripts/newPost.ts` の
+   フィルタ / `scripts/newPost.ts` の
    `[重い節目]` マーク / `src/lib/anchors.ts` の `MilestoneTone` 型の `"heavy"`
    リテラル) は実質 dead code 化するため、これらを残すかコード整理するかは
    別途判断が必要になる (= 「コード変更不要」は片面真実)。
@@ -194,9 +191,9 @@ AnchorPage には個別 OFF の prop / フラグは無い。停止したい場�
   なるだけで section は空状態テキスト付きで残る
 
 影響範囲:
-- AnchorPage を消しても 3 つの顔 (Coordinate / Resurface / Cast) には
+- AnchorPage を消しても 2 つの顔 (Coordinate / Cast) には
   影響しない (それぞれ独自に `milestones.json` を参照する)
-- 逆に 3 つの顔のどれを OFF にしても AnchorPage には影響しない
+- 逆に 2 つの顔のどちらを OFF にしても AnchorPage には影響しない
 
 ## 見送り中フィーチャの再評価トリガー (Issue #840)
 
@@ -220,13 +217,13 @@ PostNavigation (前後記事ナビ) の劣化コピーになるため見送り�
 ## 撤退可能性
 
 Anchor 企画は **「いつでも黙らせられる」** ことを設計要件としている。
-3 つの顔はそれぞれ独立に OFF にできる。
+2 つの顔はそれぞれ独立に OFF にできる。
 
 撤退の粒度は以下の 3 段階で考える (ただし Cast には個別 OFF 段階が存在
 しないため、Cast は構造上 2 段階 = データで黙らせる / 完全撤退 のみ)。
 
 1. **個別 OFF**: コンポーネント prop の `show` フラグを `false` に倒す
-   (**Coordinate / Resurface のみ**。Cast には `show` フラグが無いため
+   (**Coordinate のみ**。Cast には `show` フラグが無いため
    この段階は適用外)
 2. **データで黙らせる**: `milestones.json` を `[]` にする
 3. **完全撤退**: 該当コンポーネントを使わない / 旧版に戻す
@@ -257,9 +254,7 @@ OFF にしたい場合は **明示的に prop を追記する** 必要がある 
 
 `datasources/milestones.json` を `[]` にする。`computeCoordinates` の戻り値が
 空配列となり、表示対象 0 件の early return で全記事の Coordinate が消える
-(`src/components/common/Coordinate.tsx`)。Resurface 側の「節目記念日」も
-同じ理由で発火しなくなる点に注意する (沈黙トリガーと暦の節目は引き続き
-機能する)。
+(`src/components/common/Coordinate.tsx`)。
 
 #### 完全撤退
 
@@ -269,69 +264,10 @@ OFF にしたい場合は **明示的に prop を追記する** 必要がある 
 
 影響範囲:
 - 記事詳細ページの MetaInfo 直下から「{label} から N 日目」が消える
-- Cast (`scripts/newPost.ts`) と Resurface には影響しない (それぞれ
-  `milestones.json` を直接参照しているため)
+- Cast (`scripts/newPost.ts`) には影響しない (`milestones.json` を直接
+  参照しているため)
 
-### 2. Resurface の撤退手順
-
-Resurface は 3 つの選定経路 (沈黙トリガー / 暦の節目 / 座標上の意味 =
-節目記念日) を `selectResurfaced` (`src/lib/resurface.ts`) でまとめて
-扱う。撤退は粒度で選ぶ。
-
-#### 個別 OFF (推奨、3 経路まとめて停止)
-
-呼び出し側 (`src/pages/index.tsx`) で `<HomePage>` に
-`showResurface={false}` を **追加する**。
-
-**現状はデフォルト `true`** で運用しているため、`index.tsx` から
-`showResurface` prop を渡していない (= デフォルトの true が効く)。
-OFF にしたい場合は **明示的に prop を追記する** 必要がある (既存の true
-を反転するのではなく、新しい prop の追加)。
-
-該当箇所:
-- `src/pages/index.tsx`: `<HomePage ... />` 呼び出し
-  (現状 `showResurface` prop は未指定)
-- `src/components/pages/HomePage.tsx`: `showResurface` prop (既定 `true`)
-- `src/components/common/Resurface.tsx`: `show` prop (既定 `true`)
-
-`show=false` のとき Resurface 内部で `null` を返し、セクションごと DOM に出ない。
-
-なお Resurface は HomePage 側で `currentPage === 1` のとき限定で描画される
-(`src/components/pages/HomePage.tsx`)。Featured と同じく「全期間の意味付け」
-を 1 ページ目に限定する設計なので、ページ移動時に Resurface が見えない
-のは仕様 (= 不具合ではない)。
-
-#### 経路ごとの停止
-
-3 経路は `selectResurfaced` 内部で優先順位 (1) 沈黙トリガー (2) 暦の節目
-(3) 節目記念日 の順に評価される。
-
-- **節目記念日 (milestoneAnniversary) のみ止める**: `milestones.json` を `[]`
-  にする。沈黙トリガーと暦の節目は引き続き機能する
-- **沈黙トリガー (silence) のみ止める**: 現状は経路ごとの個別 OFF オプションが
-  無い。一時的に止めたい場合は次のいずれかを使う:
-  - (a) `src/lib/resurface.ts` の `selectResurfaced` 内、該当分岐
-    (`if (isSilence) { ... }` ブロック) を一時的にコメントアウトする
-  - (b) 全体 OFF (`showResurface={false}`) で代用する (3 経路まとめて停止)
-  - (c) 経路指定の停止オプションが定常化する場合は、新 Issue で
-    `selectResurfaced` の `options` 拡張 (例: `disableSilence?: boolean`) を
-    検討する
-- **暦の節目 (calendar) のみ止める**: 同上 (該当する `pickSameMonthDay` の
-  分岐をコメントアウト / 全体 OFF / 別 Issue 化)
-
-#### 完全撤退
-
-`pages/index.tsx` から `selectResurfaced` の useMemo 計算と `resurfaceEntry`
-prop の受け渡しを削除し、`HomePage.tsx` から Resurface の JSX 呼び出しと
-import を削除する。
-
-影響範囲:
-- HomePage の新着エリア下の「過去の記事」セクションが消える
-  (Resurface は HomePage 側で `currentPage === 1` のとき限定で描画される
-  ため、もともと 2 ページ目以降には出ていない)
-- Coordinate と Cast には影響しない
-
-### 3. Cast の撤退手順
+### 2. Cast の撤退手順
 
 Cast は `bun run new-post` 実行時にのみ動く (=記事生成時の付加情報)。**既存記事の
 .md には Cast の火種コメントが入っていない**。仮に火種が入った .md があっても、
@@ -358,7 +294,7 @@ Cast に `show` フラグは無い。撤退するときは下記の「旧版に�
   `scripts/newPost.ts` を導入したコミット群 (複数の可能性あり) を含む。
   打ち消し対象を特定するには事前に
   `git log --follow scripts/newPost.ts` で該当コミットを洗い出すこと。
-  `src/lib/anchors.ts` 等は他の顔 (Coordinate / Resurface) も使うため
+  `src/lib/anchors.ts` 等は Coordinate も使うため
   revert 対象から外す
 
 影響範囲:
@@ -368,7 +304,7 @@ Cast に `show` フラグは無い。撤退するときは下記の「旧版に�
   落ちる)
 - **既存記事への影響は無い** (火種は HTML コメントとして .md に残るが、
   `sanitizePostHtml` で公開 DOM からは除去済み)
-- Coordinate と Resurface には影響しない
+- Coordinate には影響しない
 
 ## 関連ドキュメント
 
@@ -377,6 +313,6 @@ Cast に `show` フラグは無い。撤退するときは下記の「旧版に�
 - [`docs/MARKDOWN_LINT.md`](./MARKDOWN_LINT.md): 本ドキュメント内の表セル幅
   整列を手動運用にしている理由と、手動 drift 検知のセルフチェック手順
 - epic #487: Anchor 全体の設計意図
-- Issue #490 / #491 / #492: Cast / Coordinate / Resurface の設計・実装
+- Issue #490 / #491: Cast / Coordinate の設計・実装
 - Issue #493: AnchorPage (`/anchor` ページ / 個人史タイムライン) の設計・実装
 - `src/lib/anchors.ts` の JSDoc: 層1=座標 / 層2=経過 の型定義と挙動仕様

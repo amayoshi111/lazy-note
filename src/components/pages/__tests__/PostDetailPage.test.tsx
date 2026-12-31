@@ -399,7 +399,7 @@ describe("PostDetailPage", () => {
   });
 
   // ==========================================================================
-  // Coordinate 表示 (Issue #491 / Anchor の3つの顔のひとつ「座標」)
+  // Coordinate 表示 (Issue #491 / Anchor の2つの顔のひとつ「座標」)
   //
   // 記事詳細の MetaInfo 近傍に「{label} から N 日目」を静かに一行で並べる。
   // - post.id (YYYYMMDDhhmmss) から publishedAt を逆算する

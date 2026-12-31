@@ -19,16 +19,15 @@ import { parseMilestones } from "../../lib/milestonesSchema";
  * 使用する。
  *
  * 集約しない設計判断 (Issue #546):
- * Coordinate (Issue #491) / Resurface (Issue #492) / AnchorPage (Issue #493) の
- * 3 page が同じ JSON を共有しているが、Issue #546 の判断で **集約せず各 page で
+ * Coordinate (Issue #491) / AnchorPage (Issue #493) の 2 page が同じ JSON を共有しているが、Issue #546 の判断で **集約せず各 page で
  * 個別 import** する設計を採用している (認知負荷の局所化を優先)。
  * `src/lib/milestones.ts` のような集約点を作ると、各 page を読む際に「この
  * MILESTONES はどこから来てどう加工されたものか」を別ファイルまで追いかける必要が
- * 出るため、3 page で import 経路と narrowing キャストを揃え、各 page の責務
- * (Coordinate / Resurface / AnchorPage のどれに渡すか) をその場で完結して読める
+ * 出るため、2 page で import 経路と narrowing キャストを揃え、各 page の責務
+ * (Coordinate / AnchorPage のどちらに渡すか) をその場で完結して読める
  * ようにする。撤退の単位は docs/ANCHOR.md 「撤退可能性」節のとおり
- * **コンポーネント (Coordinate / Resurface) ごとの `show` フラグ** が一次手段で
- * あり、JSON の `[]` 化は 3 経路まとめての停止 = 二次手段である。
+ * **Coordinate の `show` フラグ** が一次手段で
+ * あり、JSON の `[]` 化は全経路まとめての停止 = 二次手段である。
  *
  * ランタイム検証 (Issue #547):
  * - `as readonly Milestone[]` の型キャスト**ではなく**、`parseMilestones`

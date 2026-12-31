@@ -1,8 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Post, PostSummary } from "../../../lib/markdown";
-import type { ResurfacedEntry } from "../../../lib/resurface";
 import { buildPulseForbiddenVocabRegex } from "../../../test/forbiddenVocab";
 import { HomePage } from "../HomePage";
 
@@ -45,18 +44,11 @@ const buildMockPosts = (count: number): PostSummary[] =>
     readingTimeMinutes: 1,
   }));
 
-const mockOnPageChange = vi.fn();
-
 describe("HomePage", () => {
   it("記事がない場合はEmptyStateが表示される", () => {
     render(
       <MemoryRouter>
-        <HomePage
-          posts={[]}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={[]} />
       </MemoryRouter>,
     );
 
@@ -71,12 +63,7 @@ describe("HomePage", () => {
   it("記事一覧を表示できる", () => {
     render(
       <MemoryRouter>
-        <HomePage
-          posts={mockPosts}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={mockPosts} />
       </MemoryRouter>,
     );
 
@@ -87,12 +74,7 @@ describe("HomePage", () => {
   it("各記事の著者名を表示できる", () => {
     render(
       <MemoryRouter>
-        <HomePage
-          posts={mockPosts}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={mockPosts} />
       </MemoryRouter>,
     );
 
@@ -103,12 +85,7 @@ describe("HomePage", () => {
   it("各記事の投稿日時を表示できる", () => {
     render(
       <MemoryRouter>
-        <HomePage
-          posts={mockPosts}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={mockPosts} />
       </MemoryRouter>,
     );
 
@@ -119,12 +96,7 @@ describe("HomePage", () => {
   it("記事タイトルをリンクにできる", () => {
     render(
       <MemoryRouter>
-        <HomePage
-          posts={mockPosts}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={mockPosts} />
       </MemoryRouter>,
     );
 
@@ -152,12 +124,7 @@ describe("HomePage", () => {
 
     render(
       <MemoryRouter>
-        <HomePage
-          posts={postsWithoutTitle}
-          currentPage={1}
-          totalPages={1}
-          onPageChange={mockOnPageChange}
-        />
+        <HomePage posts={postsWithoutTitle} />
       </MemoryRouter>,
     );
 
@@ -167,21 +134,15 @@ describe("HomePage", () => {
   // ===================================================================
   // 一覧の振り分け
   //
-  // 1 ページ目は最新 1 件を「最新の記事」に、続く 6 件を抜粋つきの行に、
-  // それ以降をタイトルだけの行に振り分ける。2 ページ目以降は「最新の記事」を
-  // 出さず、全件を「記事一覧」に並べる。
+  // 最新 1 件を「最新の記事」に、続く 6 件を抜粋つきの行に、それ以降を
+  // タイトルだけの行に振り分ける。
   // ===================================================================
   describe("一覧の振り分け", () => {
-    it("1 ページ目では最新 1 件を「最新の記事」として表示できる", () => {
+    it("最新 1 件を「最新の記事」として表示できる", () => {
       const posts = buildMockPosts(1);
       render(
         <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={posts} />
         </MemoryRouter>,
       );
 
@@ -201,12 +162,7 @@ describe("HomePage", () => {
       const posts = buildMockPosts(7);
       render(
         <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={posts} />
         </MemoryRouter>,
       );
 
@@ -229,12 +185,7 @@ describe("HomePage", () => {
       const posts = buildMockPosts(10);
       render(
         <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={posts} />
         </MemoryRouter>,
       );
 
@@ -253,12 +204,7 @@ describe("HomePage", () => {
       const posts = buildMockPosts(7);
       const { container } = render(
         <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={posts} />
         </MemoryRouter>,
       );
 
@@ -269,12 +215,7 @@ describe("HomePage", () => {
       const posts = buildMockPosts(1);
       render(
         <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={posts} />
         </MemoryRouter>,
       );
 
@@ -283,204 +224,23 @@ describe("HomePage", () => {
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("list")).not.toBeInTheDocument();
     });
-
-    it("2 ページ目以降では「最新の記事」を出さず全件を「記事一覧」に並べる", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={2}
-            totalPages={2}
-            onPageChange={mockOnPageChange}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("heading", { name: "最新の記事" }),
-      ).not.toBeInTheDocument();
-      expect(screen.getAllByRole("listitem")).toHaveLength(3);
-    });
   });
 
-  // ===================================================================
-  // Resurface 連携 (Issue #492 / N-5)
-  //
-  // HomePage は resurfaceEntry props を受け取り、currentPage === 1 のときに
-  // 限り Resurface セクションを描画する。showResurface=false で OFF にできる。
-  // ===================================================================
-  describe("Resurface 連携 (Issue #492)", () => {
-    const buildEntry = (
-      overrides: Partial<ResurfacedEntry> = {},
-    ): ResurfacedEntry => ({
-      post: {
-        id: "20240101120000",
-        title: "再浮上した記事",
-        createdAt: "2024-01-01",
-        author: "amkkr",
-        excerpt: "過去の声",
-        readingTimeMinutes: 2,
-      },
-      reason: { kind: "silence", lastPostDaysAgo: 45, sub: "yearAgo" },
-      ...overrides,
-    });
+  it("Pulse 思想禁則語彙 (投稿頻度など) が現れない", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <HomePage posts={buildMockPosts(3)} />
+      </MemoryRouter>,
+    );
 
-    it("resurfaceEntry を渡すと currentPage=1 で Resurface セクションが描画される", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={buildEntry()}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.getByRole("region", { name: "過去の記事" }),
-      ).toBeInTheDocument();
-    });
-
-    it("resurfaceEntry=null のとき Resurface セクションは描画されない", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={null}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("currentPage が 2 以上のときは Resurface を描画しない (1 ページ目限定)", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={2}
-            totalPages={3}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={buildEntry()}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("resurfaceEntry を省略すると Resurface セクションは描画されない (後方互換)", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    // Anchor 企画の「いつでも黙らせられる」要件 (Issue #492 AC: 撤退可能性)。
-    // showResurface=false を渡したとき、resurfaceEntry が非 null でも
-    // Resurface セクションが描画されないことを保証する。
-    it("showResurface=false のとき entry があっても Resurface は描画されない (撤退スイッチ)", () => {
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={buildEntry()}
-            showResurface={false}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.queryByRole("region", { name: "過去の記事" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("showResurface=true (既定相当) のとき entry があれば Resurface が描画される (対称ケース)", () => {
-      // 上記の showResurface=false と対称になることを明示するためのテスト。
-      // 既存の「resurfaceEntry を渡すと描画される」テストは showResurface を省略
-      // (= 既定 true) しているが、明示的に true を渡したケースも担保する。
-      const posts = buildMockPosts(3);
-      render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={buildEntry()}
-            showResurface={true}
-          />
-        </MemoryRouter>,
-      );
-
-      expect(
-        screen.getByRole("region", { name: "過去の記事" }),
-      ).toBeInTheDocument();
-    });
-
-    it("Resurface を含む HomePage 全体に Pulse 思想禁則語彙が現れない", () => {
-      // 語彙の網羅は src/test/forbiddenVocab.ts に集約してあり、
-      // Coordinate / Resurface / AnchorPage と共通の禁則語彙集を参照する
-      // (Issue #540)。HomePage は Resurface セクションを内包するため、
-      // ページ統合状態でも抽象指標語彙が漏れていないことを Tripwire で
-      // 防御する。
-      const posts = buildMockPosts(3);
-      const { container } = render(
-        <MemoryRouter>
-          <HomePage
-            posts={posts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-            resurfaceEntry={buildEntry()}
-          />
-        </MemoryRouter>,
-      );
-
-      const text = container.textContent ?? "";
-      expect(text).not.toMatch(buildPulseForbiddenVocabRegex());
-    });
+    expect(container.textContent).not.toMatch(buildPulseForbiddenVocabRegex());
   });
 
   describe("Document Metadata (React 19 ネイティブ metadata)", () => {
     it("マウント時に document.title をサイト名にできる", () => {
       render(
         <MemoryRouter>
-          <HomePage
-            posts={mockPosts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={mockPosts} />
         </MemoryRouter>,
       );
 
@@ -492,12 +252,7 @@ describe("HomePage", () => {
     it("記事ゼロ件 (EmptyState) でも document.title をサイト名にできる", () => {
       render(
         <MemoryRouter>
-          <HomePage
-            posts={[]}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={[]} />
         </MemoryRouter>,
       );
 
@@ -507,12 +262,7 @@ describe("HomePage", () => {
     it("description メタタグを head に 1 つだけ出力できる", () => {
       render(
         <MemoryRouter>
-          <HomePage
-            posts={mockPosts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={mockPosts} />
         </MemoryRouter>,
       );
 
@@ -526,12 +276,7 @@ describe("HomePage", () => {
     it("og:type を website にできる", () => {
       render(
         <MemoryRouter>
-          <HomePage
-            posts={mockPosts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={mockPosts} />
         </MemoryRouter>,
       );
 
@@ -547,12 +292,7 @@ describe("HomePage", () => {
       // HomePage を 1 度マウントしたとき head の <title> は常に 1 つ。
       render(
         <MemoryRouter>
-          <HomePage
-            posts={mockPosts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={mockPosts} />
         </MemoryRouter>,
       );
 
@@ -565,12 +305,7 @@ describe("HomePage", () => {
       // 防ぐ負回帰テスト (/anchor 側の正テストは AnchorPage.test.tsx)。
       render(
         <MemoryRouter>
-          <HomePage
-            posts={mockPosts}
-            currentPage={1}
-            totalPages={1}
-            onPageChange={mockOnPageChange}
-          />
+          <HomePage posts={mockPosts} />
         </MemoryRouter>,
       );
 

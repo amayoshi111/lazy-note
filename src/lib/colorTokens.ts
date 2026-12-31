@@ -297,7 +297,7 @@ export interface SemanticColorTokens {
    * - article カード (bg.surface) 周りや内部 hr / table / divider など、
    *   視覚的区切り線を弱く出したい用途で使用する。
    * - Issue #421 で「bg.elevated 反転利用は light で 1.06:1 となり視覚消失する」
-   *   方針が確定したため、Button secondary / BackToTop / ImageLightbox /
+   *   方針が確定したため、BackToTop / ImageLightbox /
    *   ThemeToggle の border も全て border.subtle に置換済み。bg.elevated を
    *   border 色として転用することは原則禁止する。
    * - bg.elevated (dark: sumi-600) 上では border.subtle × bg.elevated =
