@@ -23,35 +23,32 @@ const COPY_DEFAULT_LABEL = "コピー";
 const RESTORE_DELAY_MS = 2000;
 
 /**
- * 指定 button 要素のテキストを一時的に label に切り替え、`delayMs` 後に
- * `restoreTo` の文言へ戻すユーティリティ。
+ * 指定 button 要素のテキストを一時的に label に切り替え、`RESTORE_DELAY_MS` 後に
+ * 「コピー」へ戻すユーティリティ。
  *
  * コピー成功時 / 失敗時の表示切替を 1 つの関数に集約し、`handleClick` の
  * cognitive complexity を引き下げる。
  */
-const flashButtonLabel = (
-  target: HTMLElement,
-  transient: string,
-  restoreTo: string | null,
-  delayMs: number,
-): void => {
-  target.textContent = transient;
+const flashButtonLabel = (target: HTMLElement, label: string): void => {
+  target.textContent = label;
   setTimeout(() => {
-    target.textContent = restoreTo;
-  }, delayMs);
+    target.textContent = COPY_DEFAULT_LABEL;
+  }, RESTORE_DELAY_MS);
 };
 
 /**
  * クリップボードへのコピーと UI フィードバック (成功 / 失敗の文言切替) を
  * 1 関数にまとめる。`handleClick` から try/catch 分岐を引き剥がすために抽出。
  */
-const copyAndAnimate = async (target: HTMLElement, code: string): Promise<void> => {
+const copyAndAnimate = async (
+  target: HTMLElement,
+  code: string,
+): Promise<void> => {
   try {
     await navigator.clipboard.writeText(code);
-    const originalText = target.textContent;
-    flashButtonLabel(target, COPY_SUCCESS_LABEL, originalText, RESTORE_DELAY_MS);
+    flashButtonLabel(target, COPY_SUCCESS_LABEL);
   } catch {
-    flashButtonLabel(target, COPY_FAILURE_LABEL, COPY_DEFAULT_LABEL, RESTORE_DELAY_MS);
+    flashButtonLabel(target, COPY_FAILURE_LABEL);
   }
 };
 

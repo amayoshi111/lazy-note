@@ -52,6 +52,11 @@ describe("useTheme", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    // 保存に失敗したときの値はモジュール内に残るため、次のテストの前に消す
+    const { result } = renderHook(() => useTheme());
+    act(() => {
+      result.current.setPreference("system");
+    });
   });
 
   describe("初期解決", () => {
@@ -289,6 +294,26 @@ describe("useTheme", () => {
       } finally {
         Storage.prototype.setItem = original;
       }
+    });
+
+    it("保存に失敗してもtoggleThemeで切り替えと切り戻しができる", () => {
+      localStorage.setItem("theme", "dark");
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("quota");
+      });
+      const { result } = renderHook(() => useTheme());
+
+      act(() => {
+        result.current.toggleTheme();
+      });
+      expect(result.current.theme).toBe("light");
+      expect(document.documentElement.dataset.theme).toBe("light");
+
+      act(() => {
+        result.current.toggleTheme();
+      });
+      expect(result.current.theme).toBe("dark");
+      expect(document.documentElement.dataset.theme).toBe("dark");
     });
   });
 });

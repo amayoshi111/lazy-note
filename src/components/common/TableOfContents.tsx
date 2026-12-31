@@ -6,6 +6,7 @@ import {
 import React from "react";
 import { css } from "../../../styled-system/css";
 import type { TocItem } from "../../lib/markdown";
+import { focusRingStyles } from "../../styles/focusRing";
 
 interface TableOfContentsProps {
   toc: TocItem[];
@@ -86,25 +87,6 @@ const indentedLinkStyle = css({
   paddingLeft: "2x",
 });
 
-/**
- * スムーズスクロールで見出しへ移動するハンドラ
- */
-const handleSmoothScroll = (
-  event: React.MouseEvent<HTMLAnchorElement>,
-): void => {
-  event.preventDefault();
-  const href = event.currentTarget.getAttribute("href");
-  if (!href) {
-    return;
-  }
-
-  const targetId = href.slice(1);
-  const targetElement = document.getElementById(targetId);
-  if (targetElement) {
-    targetElement.scrollIntoView({ behavior: "smooth" });
-  }
-};
-
 export const TableOfContents = React.memo(({ toc }: TableOfContentsProps) => {
   if (toc.length === 0) {
     return null;
@@ -117,14 +99,18 @@ export const TableOfContents = React.memo(({ toc }: TableOfContentsProps) => {
   return (
     <Disclosure defaultOpen>
       <div className={containerStyle} data-token-border="border.subtle">
-        <DisclosureButton className={buttonStyle}>目次</DisclosureButton>
+        <DisclosureButton
+          className={`${buttonStyle} ${focusRingStyles}`}
+          data-focus-ring="default"
+        >
+          目次
+        </DisclosureButton>
         <DisclosurePanel className={panelStyle}>
           <ul className={listStyle}>
             {toc.map((item) => (
               <li key={item.id} className={listItemStyle}>
                 <a
                   href={`#${item.id}`}
-                  onClick={handleSmoothScroll}
                   className={`${linkBaseStyle} ${item.level > topLevel ? indentedLinkStyle : ""}`}
                 >
                   {item.text}
