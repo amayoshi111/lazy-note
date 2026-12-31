@@ -41,7 +41,7 @@ describe("BackToTop", () => {
     ).toBeInTheDocument();
   });
 
-  it("ボタンクリック時にページトップへスクロールする", () => {
+  it("ボタンクリック時になめらかに動かさずページトップへ移動する", () => {
     vi.mocked(useScrollPosition).mockReturnValue(500);
     window.scrollTo = vi.fn();
 
@@ -51,10 +51,7 @@ describe("BackToTop", () => {
       screen.getByRole("button", { name: "ページトップへ戻る" }).click();
     });
 
-    expect(window.scrollTo).toHaveBeenCalledWith({
-      top: 0,
-      behavior: "smooth",
-    });
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   // ====================================================================

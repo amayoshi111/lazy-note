@@ -36,7 +36,7 @@
  * - 純粋関数のみで構成し、モジュールスコープの可変状態を持たない
  *   (`anchors.ts` と同じ方針)。
  * - heavy は関連付け軸から除外する (`excludeTones: ["heavy"]`)。これは
- *   Coordinate (#491) / Resurface (#492) の「heavy は静かに隠す」ポリシーと
+ *   Coordinate (#491) の「heavy は静かに隠す」ポリシーと
  *   整合する。
  */
 
@@ -49,8 +49,8 @@ import {
 /**
  * 支配節目選定時に関連付け軸から除外する tone。
  *
- * heavy (例: 休職開始 / 喪失体験) は感情的に重い節目であり、Coordinate /
- * Resurface と同様に関連付けの軸からは除外する。`computeCoordinates` の
+ * heavy (例: 休職開始 / 喪失体験) は感情的に重い節目であり、Coordinate
+ * と同様に関連付けの軸からは除外する。`computeCoordinates` の
  * `excludeTones` に渡すことで除外する。
  */
 const EXCLUDED_TONES: readonly Milestone["tone"][] = ["heavy"];

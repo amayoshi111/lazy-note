@@ -141,7 +141,6 @@ bun run new-post
 src/
 ├── components/       # コンポーネント
 │   ├── atoms/        # 基本的な UI コンポーネント
-│   │   ├── Button.tsx
 │   │   ├── Link.tsx
 │   │   ├── PostRow.tsx   # 記事一覧の 1 行
 │   │   └── icons/    # アイコンコンポーネント群
@@ -150,7 +149,6 @@ src/
 │   │   ├── EmptyState.tsx
 │   │   ├── MetaInfo.tsx
 │   │   ├── Coordinate.tsx
-│   │   ├── Pagination.tsx
 │   │   ├── PostNavigation.tsx
 │   │   ├── TableOfContents.tsx
 │   │   ├── ImageLightbox.tsx
@@ -158,7 +156,6 @@ src/
 │   │   ├── BackToTop.tsx
 │   │   ├── ScrollToTop.tsx
 │   │   ├── ThemeToggle.tsx
-│   │   ├── Resurface.tsx
 │   │   ├── ArticleSkeleton.tsx / CardSkeleton.tsx
 │   │   └── __tests__/    # common コンポーネントのテスト
 │   ├── layouts/      # レイアウトコンポーネント
@@ -186,7 +183,7 @@ src/
 │   ├── anchors.ts / milestonesSchema.ts # アンカー / 節目
 │   ├── colorTokens.ts                   # 色のデザイントークン
 │   ├── textStyles.ts                    # 文字のスタイル（大きさ・太さ・行間・文字間）
-│   ├── i18nLiterals.ts / resurface.ts / viewTransition.ts
+│   ├── i18nLiterals.ts / viewTransition.ts
 ├── pages/            # ページコンポーネント配置（src/main.tsx の Routes に手動登録）
 │   ├── __tests__/    # pages のテスト
 │   ├── index.tsx     # トップページ（記事一覧）

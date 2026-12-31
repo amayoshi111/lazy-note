@@ -14,10 +14,19 @@ const STORAGE_KEY = "theme";
 const MEDIA_QUERY = "(prefers-color-scheme: light)";
 
 /**
- * localStorage から手動上書きされたテーマを取得する。
- * 値が "light" / "dark" 以外 (未設定や不正値) は null を返し、system 追従となる。
+ * localStorage に保存できなかった手動設定。ページを開いている間だけ有効。
+ * 保存に失敗すると古い値が残っていることがあるため、localStorage より優先する。
+ */
+let unsavedPreference: ResolvedTheme | undefined;
+
+/**
+ * 手動上書きされたテーマを取得する。
+ * localStorage の値が "light" / "dark" 以外 (未設定や不正値) は null を返し、system 追従となる。
  */
 const readStoredPreference = (): ResolvedTheme | null => {
+  if (unsavedPreference) {
+    return unsavedPreference;
+  }
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark") {
@@ -132,10 +141,6 @@ export const useTheme = () => {
     window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
   }, []);
 
-  const applyTheme = useCallback((resolved: ResolvedTheme) => {
-    document.documentElement.dataset.theme = resolved;
-  }, []);
-
   const setPreference = useCallback(
     (next: ThemePreference) => {
       try {
@@ -144,15 +149,13 @@ export const useTheme = () => {
         } else {
           localStorage.setItem(STORAGE_KEY, next);
         }
+        unsavedPreference = undefined;
       } catch {
-        /* 書き込みに失敗すると解決済みテーマが変わらず useEffect が反映しないため、DOM へ直接反映する */
-        if (next !== "system") {
-          applyTheme(next);
-        }
+        unsavedPreference = next === "system" ? undefined : next;
       }
       notifyChange();
     },
-    [applyTheme, notifyChange],
+    [notifyChange],
   );
 
   const setTheme = useCallback(

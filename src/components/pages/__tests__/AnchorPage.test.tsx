@@ -10,7 +10,7 @@ import { AnchorPage } from "../AnchorPage";
 /**
  * AnchorPage (Issue #493 / Phase 2 of Anchor) のテスト。
  *
- * 「個人史タイムライン」ページのため、Coordinate (顔1) と Resurface (顔3) の
+ * 「個人史タイムライン」ページのため、Coordinate (顔1) の
  * 思想とは異なる切り口で:
  * - tone:heavy は `showHeavy` の二相ポリシーで扱う (Issue #839):
  *   - 読者面 (`showHeavy={false}` = デフォルト): heavy の節目・座標を抑制する
@@ -24,7 +24,7 @@ import { AnchorPage } from "../AnchorPage";
  *
  * テストはコンポーネント単体に props を渡して回帰させる。読み込み (usePosts /
  * JSON import) は親 (`pages/anchor.tsx`) 側の責務として AnchorPage は純粋に
- * レンダリングに専念する設計とする (HomePage / Resurface と同じ責務分離)。
+ * レンダリングに専念する設計とする (HomePage と同じ責務分離)。
  */
 
 const baseMilestones: readonly Milestone[] = [
@@ -475,7 +475,7 @@ describe("AnchorPage", () => {
 
       // 「投稿頻度」「平均間隔」「ペース」など Pulse を切った思想に反する語彙
       // が AnchorPage には現れない。語彙の網羅は src/test/forbiddenVocab.ts に
-      // 集約してあり、Coordinate / Resurface / HomePage と共通の禁則語彙集を
+      // 集約してあり、Coordinate / HomePage と共通の禁則語彙集を
       // 参照する (Issue #540)。
       const text = container.textContent ?? "";
       expect(text).not.toMatch(buildPulseForbiddenVocabRegex());

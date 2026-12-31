@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "panda --watch & vite",
     "build": "bun run lint && bun run test:run && bun run type-check && bun run type-check:scripts && panda && vite build",

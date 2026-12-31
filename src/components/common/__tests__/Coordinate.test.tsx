@@ -239,7 +239,7 @@ describe("Coordinate", () => {
   describe("過剰可視化の禁止 (Pulse 思想)", () => {
     it("Pulse 思想禁則語彙 (投稿頻度 / 執筆ペース 等) が座標 UI に現れない", () => {
       // 語彙の網羅は src/test/forbiddenVocab.ts に集約してあり、
-      // Resurface / AnchorPage / HomePage と共通の禁則語彙集を参照する
+      // AnchorPage / HomePage と共通の禁則語彙集を参照する
       // (Issue #540)。Coordinate は「{label} から N 日目」の最小表現のみで
       // 抽象指標語彙を一切吐かない構造を Tripwire で保証する。
       const { container } = render(

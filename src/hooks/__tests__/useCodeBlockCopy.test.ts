@@ -87,6 +87,37 @@ describe("useCodeBlockCopy", () => {
     expect(button.textContent).toBe("コピー");
   });
 
+  it("表示が戻る前にもう一度押しても、ボタンテキストが「コピー」に戻る", async () => {
+    vi.useFakeTimers();
+
+    container.innerHTML = `
+      <div class="code-block-wrapper">
+        <button class="copy-btn">コピー</button>
+        <pre><code>test code</code></pre>
+      </div>
+    `;
+
+    setupHook(container);
+
+    const button = container.querySelector(".copy-btn") as HTMLElement;
+
+    await act(async () => {
+      button.click();
+    });
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    await act(async () => {
+      button.click();
+    });
+    expect(button.textContent).toBe("コピー済み!");
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(button.textContent).toBe("コピー");
+  });
+
   it("コピー失敗時にボタンテキストが「コピー失敗」に変わる", async () => {
     vi.useFakeTimers();
 

@@ -56,8 +56,16 @@ describe("usePosts", () => {
     expect(mockGetAllPostSummaries).toHaveBeenCalledTimes(1);
   });
 
-  it("allPosts は paginate 前の全期間記事一覧を返す (Issue #492 / Resurface 用)", async () => {
-    mockGetAllPostSummaries.mockResolvedValue(mockPosts);
+  it("17 件以上の記事も分割せずに全件を返す", async () => {
+    const manyPosts = Array.from({ length: 17 }, (_, i) => ({
+      id: `202401${String(17 - i).padStart(2, "0")}120000`,
+      title: `記事${17 - i}`,
+      createdAt: `2024-01-${String(17 - i).padStart(2, "0")} 12:00`,
+      author: "花子",
+      excerpt: "本文です。",
+      readingTimeMinutes: 1,
+    }));
+    mockGetAllPostSummaries.mockResolvedValue(manyPosts);
 
     const { result } = renderHook(() => usePosts());
 
@@ -65,9 +73,7 @@ describe("usePosts", () => {
       expect(result.current.loading).toBe(false);
     });
 
-    // mockPosts は 2 件しかないため allPosts === posts だが、本テストは
-    // 「allPosts プロパティが usePosts の戻り値に含まれている」ことの仕様化が目的。
-    expect(result.current.allPosts).toEqual(mockPosts);
+    expect(result.current.posts).toEqual(manyPosts);
   });
 
   it("取得完了後にローディングが解除される", async () => {

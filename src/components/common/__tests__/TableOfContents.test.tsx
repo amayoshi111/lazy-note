@@ -52,6 +52,24 @@ describe("TableOfContents", () => {
     expect(links[2]).toHaveAttribute("href", "#heading-2");
   });
 
+  it("項目をクリックすると URL が見出しの位置になる", async () => {
+    const user = userEvent.setup();
+    render(<TableOfContents toc={mockToc} />);
+
+    await user.click(screen.getByRole("link", { name: "詳細な説明" }));
+
+    expect(window.location.hash).toBe("#heading-1");
+  });
+
+  it("目次ボタンにフォーカスリングを宣言する", () => {
+    render(<TableOfContents toc={mockToc} />);
+
+    expect(screen.getByRole("button", { name: "目次" })).toHaveAttribute(
+      "data-focus-ring",
+      "default",
+    );
+  });
+
   it("h3項目にインデント用のクラスが付与される", () => {
     render(<TableOfContents toc={mockToc} />);
 

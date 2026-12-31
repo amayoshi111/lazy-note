@@ -64,7 +64,7 @@ const leaveFromStyles = css({ opacity: 1, transform: "translateY(0)" });
 const leaveToStyles = css({ opacity: 0, transform: "translateY(10px)" });
 
 const handleClick = () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo(0, 0);
 };
 
 export const BackToTop = () => {
